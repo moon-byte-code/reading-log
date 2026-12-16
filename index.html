@@ -29,22 +29,21 @@ button,label.btn{cursor:pointer}
 </head>
 <body>
 <style>
-.banner{position:relative;width:100%;height:min(calc(100vw * 761 / 1543),600px);overflow:hidden;background:#3a4560}
-.banner .bbg{position:absolute;inset:-90px;background:#2b3550 url(bg_wide.jpg) center/auto 100% no-repeat;filter:blur(38px) saturate(1.25) brightness(.96);transform:scale(1.04)}
+.banner{position:relative;width:100%;aspect-ratio:1543/761;overflow:hidden;background:#3a4560}
 .banner>img{position:relative;height:100%;width:100%;object-fit:cover;display:block;margin:0 auto}
-@media(min-width:1217px){.banner>img{width:auto;aspect-ratio:1543/761;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}}
 .banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 0% 100%,rgba(15,20,32,.5),rgba(15,20,32,0) 100%)}
-.bq{position:absolute;right:max(18px,calc((100% - 1240px)/2 + 18px));top:50%;transform:translateY(-50%);z-index:2;width:min(380px,44%);text-align:left;border:0;background:none;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
+.bq{position:absolute;right:max(18px,calc((100% - 1240px)/2 + 18px));top:50%;transform:translateY(-50%);z-index:2;width:min(clamp(380px,26vw,520px),44%);text-align:left;border:0;background:none;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
 .bq{text-align:left}
 .bq .qm{display:block;width:19px;height:15px;opacity:.95;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .bq .qm.end{margin:8px 0 0 auto}
-.bq q{display:block;quotes:none;font:500 17px/1.7 "Noto Serif KR",serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;padding:0 6px}
-.bq small{display:block;margin-top:4px;padding:0 6px;font-size:13px;color:#e9ecf3}
-@media(max-width:600px){.banner .wrap{bottom:auto;top:12px}.banner h1.ttl img{width:190px}.banner h1.ttl span{font-size:10px;margin-top:6px}.bq{top:auto;bottom:10px;transform:none;left:14px;right:14px;width:auto}.bq q{font-size:13px;-webkit-line-clamp:2;margin-top:4px}.bq .qm{width:13px;height:10px}.bq .qm.end{margin-top:2px}.bq small{margin-top:4px;font-size:12px}}
+.bq q{display:block;quotes:none;font:500 clamp(17px,1.15vw,22px)/1.7 "Noto Serif KR",serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;padding:0 6px}
+.bq small{display:block;margin-top:4px;padding:0 6px;font-size:clamp(13px,.8vw,15px);color:#e9ecf3}
+@media(max-width:600px){.banner .wrap{bottom:auto;top:4px}.banner h1.ttl img{width:178px}.banner h1.ttl span{font-size:10px;margin-top:6px}.bq{top:auto;bottom:10px;transform:none;left:14px;right:14px;width:auto}.bq q{font-size:13px;-webkit-line-clamp:2;margin-top:4px}.bq .qm{width:13px;height:10px}.bq .qm.end{margin-top:2px}.bq small{margin-top:4px;font-size:12px}}
 .banner .wrap{position:absolute;left:0;right:0;bottom:22px;z-index:1;color:#fff}
 .banner h1{font-size:clamp(32px,5vw,48px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .banner{cursor:pointer}
-.banner h1.ttl{margin:0;line-height:0}.banner h1.ttl img{width:clamp(220px,34vw,440px);height:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.banner h1.ttl{margin:0;line-height:0}.banner h1.ttl img{width:clamp(300px,48vw,820px);height:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+@media(max-width:600px){.banner h1.ttl img{width:178px}}
 .banner h1.ttl span{display:block;font:500 13px/1 "Noto Sans KR",sans-serif;letter-spacing:.5em;margin:10px 0 0 .3em;opacity:.9}
 .statbar{margin-top:-1px;padding:18px 0}
 .statbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px}
@@ -88,7 +87,7 @@ button,label.btn{cursor:pointer}
 @media(max-width:600px){.wall{--rowh:200px}.shelfbox{padding:16px 12px}.bk2 .vp{display:none}.bk2::after{bottom:24px}.bk2 .vt{max-height:calc(100% - 50px)}.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.nums b{font-size:22px}.nums span{font-size:12px}.add{width:100%}}
 </style>
 <header>
-  <div class="banner"><div class="bbg" aria-hidden="true"></div><img src="bg.jpg" alt="연못에서 배를 타고 수련을 따는 두 여인을 그린 그림"><div class="wrap"><h1 class="ttl"><img src="title.png" alt="Reading Journal"></h1></div><button type="button" class="bq hide" id="bq"></button><div class="wrap" style="display:none"></div></div>
+  <div class="banner"><img src="bg.jpg" alt="연못에서 배를 타고 수련을 따는 두 여인을 그린 그림"><div class="wrap"><h1 class="ttl"><img src="title.png" alt="Reading Journal"></h1></div><button type="button" class="bq hide" id="bq"></button><div class="wrap" style="display:none"></div></div>
 </header>
 <div class="wrap" style="padding-top:18px"><div class="note hide" id="note"></div>
 <section class="glass shelfbox" aria-label="책장">
@@ -661,11 +660,11 @@ function openInfo(id,list){
 /* 줄거리: 책마다 한 번 AI가 정리해서 저장 */
 const plotBusy=new Set();let plotOff=false;
 async function ensurePlot(b){
-  if(!API_URL||plotOff||!b||!b.title||b.plot||b.plotTried||plotBusy.has(b.id))return;plotBusy.add(b.id);
+  if(!API_URL||plotOff||!b||!b.title||b.plot||(b.plotTried&&Date.now()-b.plotTried<3*864e5)||plotBusy.has(b.id))return;plotBusy.add(b.id);
   try{
     const r=await apiPost({action:'plot',title:b.title,author:b.author||'',publisher:b.publisher||'',desc:b.desc||''});
     const cur=books.find(x=>x.id===b.id);if(!cur)return;const nb=JSON.parse(JSON.stringify(cur));
-    if(r.plot)nb.plot=r.plot;else nb.plotTried=true;
+    if(r.plot){nb.plot=r.plot;delete nb.plotTried}else nb.plotTried=Date.now();
     await save(nb);if(iid===b.id&&!editing&&r.plot)openInfo(b.id,ilist);
   }catch(e){if(/nokey|token|unknown action/.test(String(e)))plotOff=true}
   finally{plotBusy.delete(b.id)}
@@ -771,7 +770,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   if(!API_URL){mode='ready';setNote('앱스 스크립트 주소를 넣기 전이라 이 기기에만 저장되고, 표지도 불러올 수 없어요.');renderAll();return}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();mode='ready';setNote('');renderAll();
-    setTimeout(async()=>{for(const b of books.filter(x=>x.status!=='want'&&!x.plot&&!x.plotTried).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
+    setTimeout(async()=>{for(const b of books.filter(x=>!x.plot&&!(x.plotTried&&Date.now()-x.plotTried<3*864e5)).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
   catch(e){mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
 }
