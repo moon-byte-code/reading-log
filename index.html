@@ -567,7 +567,7 @@ async function remove(id){
 /* ---------- 기록 창 ---------- */
 function setRate(r){rating=r;$('#fRate').innerHTML='<div class="rstars">'+[1,2,3,4,5].map(v=>{const f=Math.max(0,Math.min(1,r-v+1))*100;return `<span class="rs"><span class="st"><i style="width:${f}%"></i></span><button type="button" data-r="${v-0.5}" aria-label="${v-0.5}점"></button><button type="button" data-r="${v}" aria-label="${v}점"></button></span>`}).join('')+'</div><span class="rval">'+(r?r+'점':'')+'</span>'}
 function qRow(x){const d=document.createElement('div');d.className='qrow';d.dataset.d=x.d||today();
-  d.innerHTML=`<input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><textarea class="qt" rows="2" placeholder="좋았던 문장" aria-label="문장">${esc(x.t||'')}</textarea><button type="button" data-delq aria-label="문장 삭제">×</button><textarea class="qn" rows="1" placeholder="이 문장에 대한 내 생각 (선택)" aria-label="이 문장에 대한 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
+  d.innerHTML=`<input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><textarea class="qt" rows="2" placeholder="좋았던 문장" aria-label="문장">${esc(x.t||'')}</textarea><button type="button" data-delq aria-label="문장 삭제">×</button><textarea class="qn" rows="1" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
 function est(){const p=+$('#fPages').value||0;$('#fEst').textContent=editing&&editing.thick>0?'두께 약 '+(editing.thick/10).toFixed(1)+'cm':p>0?'두께 약 '+(mm({pages:p})/10).toFixed(1)+'cm':'쪽수로 책 두께를 계산해요'}
 function fitCov(){const r=$('#cbox')&&$('#cbox').nextElementSibling,c=$('#fCov');if(!r||!c)return;const h=r.offsetHeight;if(!h)return;c.style.height=h+'px';c.style.width=Math.round(h*2/3)+'px'}
 function drawCov(){if(!editing)return;$('#fCov').innerHTML=cover({...editing,title:$('#fTitle').value||'제목',author:$('#fAuthor').value,publisher:$('#fPub').value});fitCov()}
@@ -591,7 +591,7 @@ function renderCands(){
 }
 function applyCand(c,auto){
   if(!editing||!c)return;
-  editing.cover=c.cover;editing.spine=okImg(c.spine)?c.spine:spineOf(c.cover);editing.desc=c.desc||'';if(c.genre&&(!editing.genre||auto))fillGenre(c.genre);editing.bh=c.height>0?+c.height:null;editing.itemId=c.itemId;editing.isbn=c.isbn;editing.autoPick=!!auto;editing.thick=c.depth>0?+c.depth:null;
+  editing.cover=c.cover;editing.spine=okImg(c.spine)?c.spine:spineOf(c.cover);editing.desc=c.desc||'';editing.dv=2;if(c.genre&&(!editing.genre||auto))fillGenre(c.genre);editing.bh=c.height>0?+c.height:null;editing.itemId=c.itemId;editing.isbn=c.isbn;editing.autoPick=!!auto;editing.thick=c.depth>0?+c.depth:null;
   if(!$('#fAuthor').value.trim()&&c.author)$('#fAuthor').value=c.author.replace(/\s*\(지은이\).*/,'');
   if(!$('#fPub').value.trim()&&c.publisher)$('#fPub').value=c.publisher;
   if(c.pages&&(!$('#fPages').value||$('#fPages').dataset.auto==='1')){$('#fPages').value=c.pages;$('#fPages').dataset.auto='1'}
@@ -599,6 +599,7 @@ function applyCand(c,auto){
   est();drawCov();renderCands();
 }
 
+const badGenre=g=>!g||/접기/.test(g)||/^(국내도서|외국도서|eBook|전자책|중고도서|중고샵|소설\/시\/희곡)$/.test(g);
 function fillGenre(v){if(editing)editing.genre=v||'';$('#fGenre').textContent=v?'장르 · '+v:''}
 function openEdit(id){
   const b=id?books.find(x=>x.id===id):null;if(id&&!b)return;
@@ -632,7 +633,7 @@ function openInfo(id,list){
     <button type="button" class="iclose" data-iclose aria-label="닫기">×</button>`;
   $('#iv').classList.remove('hide');document.body.style.overflow='hidden';
   {const d=document.querySelector('#ibox .dtext'),mb=document.querySelector('#ibox [data-dmore]');if(d&&mb){d.classList.add('clip');if(d.scrollHeight>d.clientHeight+4)mb.classList.remove('hide');else d.classList.remove('clip')}}
-  if(!b.desc||!b.genre||b.genre==='소설/시/희곡'||/접기/.test(b.genre)||/(\.\.\.|…)\s*$/.test(b.desc)||!(+b.bh>0))enrich(b);
+  if(b.dv!==2||!b.desc||badGenre(b.genre)||/(\.\.\.|…)\s*$/.test(b.desc)||!(+b.bh>0))enrich(b);
 }
 /* 예전에 저장한 책: 책 소개·책 높이·표지·책등을 알라딘에서 채워 넣기 */
 const enriched=new Set();
@@ -643,11 +644,11 @@ async function enrich(b){
     const its=(r.items||[]).filter(x=>okImg(x.cover));if(!its.length)return;
     const c=its.find(x=>x.itemId===b.itemId)||its.find(x=>!b.publisher||x.publisher===b.publisher)||its[0];
     const nb=JSON.parse(JSON.stringify(books.find(x=>x.id===b.id)||b));let ch=false;
-    if(c.desc&&(!nb.desc||c.desc.length>nb.desc.length+20)){nb.desc=c.desc;ch=true}
+    if(c.desc&&(nb.dv!==2||!nb.desc||c.desc.length>nb.desc.length+20)){if(nb.desc!==c.desc){nb.desc=c.desc;ch=true}}if(nb.dv!==2&&c.desc){nb.dv=2;ch=true}
     if(!(+nb.bh>0)&&c.height){nb.bh=+c.height;ch=true}
     if(!okImg(nb.cover)){nb.cover=c.cover;nb.spine=okImg(c.spine)?c.spine:spineOf(c.cover);nb.itemId=c.itemId;ch=true}
     if(!nb.pages&&c.pages){nb.pages=c.pages;ch=true}
-    if((!nb.genre||nb.genre==='소설/시/희곡'||/접기/.test(nb.genre))&&c.genre&&c.genre!==nb.genre){nb.genre=c.genre;ch=true}
+    if(badGenre(nb.genre)&&c.genre&&!badGenre(c.genre)&&c.genre!==nb.genre){nb.genre=c.genre;ch=true}
     if(!ch)return;
     await save(nb);
     if(iid===b.id)openInfo(b.id);
@@ -694,9 +695,8 @@ $('#form').onsubmit=async e=>{
   b.pages=+$('#fPages').value||null;b.start=$('#fStart').value||null;b.end=$('#fEnd').value||null;b.rating=rating;
   b.oneLine=$('#fOne').value.trim();b.memo=$('#fMemo').value.trim();delete b.autoPick;
   b.quotes=[...document.querySelectorAll('#fQ .qrow')].map(r=>({p:r.querySelector('.qp').value.trim(),t:r.querySelector('.qt').value.trim(),n:r.querySelector('.qn').value.trim(),d:r.dataset.d})).filter(x=>x.t);
-  closeEdit();
+  closeEdit();if(iid)closeInfo();
   try{await save(b);toast('저장했어요')}catch(err){toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요')}
-  openInfo(b.id);
 };
 addEventListener('resize',()=>{if(editing)fitCov()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(editing)closeEdit();else if(iid)closeInfo()}else if(iid&&!editing&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const j=ilist.indexOf(iid)+(e.key==='ArrowLeft'?-1:1);if(ilist[j])openInfo(ilist[j])}});
@@ -720,7 +720,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   if(!API_URL){mode='ready';setNote('앱스 스크립트 주소를 넣기 전이라 이 기기에만 저장되고, 표지도 불러올 수 없어요.');renderAll();return}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();mode='ready';setNote('');renderAll();
-    (async()=>{for(const b of books.filter(x=>!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||!x.genre||x.genre==='소설/시/희곡'||/접기/.test(x.genre)).slice(0,30)){await enrich(b)}})()}
+    (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
   catch(e){mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
 }
 renderShelf();init();
