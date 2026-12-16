@@ -30,9 +30,9 @@ button,label.btn{cursor:pointer}
 <body>
 <style>
 .banner{position:relative;width:100%;height:min(calc(100vw * 761 / 1543),600px);overflow:hidden;background:#3a4560}
-.banner .bbg{position:absolute;inset:0;background:#2b3550 url(bg_wide.jpg) center/auto 100% no-repeat}
+.banner .bbg{position:absolute;inset:-90px;background:#2b3550 url(bg_wide.jpg) center/auto 100% no-repeat;filter:blur(38px) saturate(1.25) brightness(.96);transform:scale(1.04)}
 .banner>img{position:relative;height:100%;width:100%;object-fit:cover;display:block;margin:0 auto}
-@media(min-width:1217px){.banner>img{width:auto;aspect-ratio:1543/761}}
+@media(min-width:1217px){.banner>img{width:auto;aspect-ratio:1543/761;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}}
 .banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 0% 100%,rgba(15,20,32,.5),rgba(15,20,32,0) 100%)}
 .bq{position:absolute;right:max(18px,calc((100% - 1240px)/2 + 18px));top:50%;transform:translateY(-50%);z-index:2;width:min(380px,44%);text-align:left;border:0;background:none;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
 .bq{text-align:left}
@@ -314,10 +314,16 @@ button,label.btn{cursor:pointer}
 .rs button{position:absolute;top:0;bottom:0;width:50%;border:0;background:none;padding:0}
 .rs button:first-of-type{left:0}.rs button:last-of-type{right:0}
 .rval{font-weight:700;min-width:3em}
-.qrow{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:start}
-.qrow .qn{grid-column:2/3;font-size:15px;background:var(--soft);border-style:dashed}
-.qrow input,.qrow textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-size:16px;min-height:44px;width:100%}
-.qrow button{height:44px;border:0;background:var(--soft);border-radius:10px;font-size:18px}
+.qrow{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin-bottom:10px;background:var(--soft)}
+.qtop{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.qpl{font-size:14px;color:var(--mut)}
+.qrow .qp{width:76px;min-height:38px;padding:6px 10px}
+.qrow textarea{display:block;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;min-height:44px;resize:vertical}
+.qrow .qp{border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:16px}
+.qrow .qn{margin-top:8px;font-size:15px;border-style:dashed}
+.qrow [data-delq]{margin-left:auto;width:36px;height:36px;border:0;background:none;border-radius:50%;font-size:20px;color:var(--mut)}
+.qrow [data-delq]:hover{background:var(--card);color:var(--ink)}
+#addQ{width:100%;border:1px dashed var(--line);border-radius:12px;min-height:46px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
 .acts .sp{flex:1}
 .danger{background:none;border:0;color:#c33a26;min-height:44px;padding:0 4px}
@@ -361,7 +367,7 @@ button,label.btn{cursor:pointer}
     <label class="f"><span>한줄평</span><input id="fOne" maxlength="120" autocomplete="off"></label>
     <label class="f"><span>메모</span><textarea id="fMemo" rows="7" placeholder="줄거리, 인물, 떠오른 생각을 적어 두면 나중에 기억이 살아나요"></textarea></label>
     <div class="f"><span>좋았던 페이지와 문장</span><div id="fQ"></div><div><button type="button" class="ghost" id="addQ">+ 문장 추가</button></div></div>
-    <div class="acts"><button type="button" class="danger" id="delB">삭제</button><span class="sp"></span><button type="button" class="ghost" id="cancelB">취소</button><button type="submit" class="primary">저장</button></div>
+    <div class="acts"><button type="button" class="danger" id="delB">삭제</button><span class="sp"></span><button type="button" class="ghost" id="cancelB">닫기</button><button type="submit" class="primary">저장</button></div>
   </form>
 </div>
 <style>
@@ -380,6 +386,12 @@ button,label.btn{cursor:pointer}
 .iclose{display:block;margin:22px auto 0;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;color:var(--ink)}
 .itop>div:last-child{padding-right:44px}
 .idesc h3,.imine h3{font-size:16px;margin:18px 0 8px}
+.iplot{margin-top:18px}
+.iplot summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;font:700 16px "Noto Serif KR",serif;padding:4px 0;width:max-content}
+.iplot summary::-webkit-details-marker{display:none}
+.iplot summary svg{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.iplot[open] summary svg{transform:rotate(180deg)}
+.iplot .imemo{margin-top:8px;font-size:15px;line-height:1.75}
 .idesc .imemo{font-size:15px;line-height:1.7}
 .dtext.clip{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .dmore{border:0;background:none;color:var(--acc);font-weight:700;padding:8px 2px;min-height:40px}
@@ -517,7 +529,7 @@ function renderCal(){
   for(let i=0;i<cells;i++){
     const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(dt),d=dt.getDate(),out=dt.getMonth()!==m;
     const rd=readingOn(k),e=ev[k]||[],q=e.some(x=>x.t==='q');
-    const cv=rd.length?`<div class="dcov">${rd.map(b=>`<span class="dc">${okImg(b.cover)?`<img src="${esc(b.cover)}" alt="${esc(b.title)}" referrerpolicy="no-referrer" loading="lazy">`:`<span class="dgen" style="background:${color(b)}">${esc(b.title)}</span>`}${b.status==='read'&&b.end===k?'<em class="dend">완독</em>':''}</span>`).join('')}</div>${rd.length>1?`<span class="dcnt">${rd.length}</span><span class="dnav"><i data-dstep="-1">‹</i><i data-dstep="1">›</i></span>`:''}`:'';
+    const cv=rd.length?`<div class="dcov">${rd.map(b=>`<span class="dc" data-cb="${esc(b.id)}">${okImg(b.cover)?`<img src="${esc(b.cover)}" alt="${esc(b.title)}" referrerpolicy="no-referrer" loading="lazy">`:`<span class="dgen" style="background:${color(b)}">${esc(b.title)}</span>`}${b.status==='read'&&b.end===k?'<em class="dend">완독</em>':''}</span>`).join('')}</div>${rd.length>1?`<span class="dcnt">${rd.length}</span><span class="dnav"><i data-dstep="-1">‹</i><i data-dstep="1">›</i></span>`:''}`:'';
     h+=`<div class="day${rd.length?' has':''}${out?' out':''}${k===td?' now':''}${k===calSel?' sel':''}" data-day="${k}" role="button" tabindex="0" aria-label="${dt.getMonth()+1}월 ${d}일${rd.length?' 읽은 책 '+rd.length+'권':''}">${cv}<span class="dn">${d}</span><span class="dots">${q?'<i class="d-q"></i>':''}</span></div>`;
   }
   $('#calGrid').innerHTML=h;
@@ -575,7 +587,7 @@ async function remove(id){
 /* ---------- 기록 창 ---------- */
 function setRate(r){rating=r;$('#fRate').innerHTML='<div class="rstars">'+[1,2,3,4,5].map(v=>{const f=Math.max(0,Math.min(1,r-v+1))*100;return `<span class="rs"><span class="st"><i style="width:${f}%"></i></span><button type="button" data-r="${v-0.5}" aria-label="${v-0.5}점"></button><button type="button" data-r="${v}" aria-label="${v}점"></button></span>`}).join('')+'</div><span class="rval">'+(r?r+'점':'')+'</span>'}
 function qRow(x){const d=document.createElement('div');d.className='qrow';d.dataset.d=x.d||today();
-  d.innerHTML=`<input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><textarea class="qt" rows="2" placeholder="좋았던 문장" aria-label="문장">${esc(x.t||'')}</textarea><button type="button" data-delq aria-label="문장 삭제">×</button><textarea class="qn" rows="1" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
+  d.innerHTML=`<div class="qtop"><span class="qpl">p.</span><input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><button type="button" data-delq aria-label="이 문장 지우기">×</button></div><textarea class="qt" rows="3" placeholder="좋았던 문장" aria-label="좋았던 문장">${esc(x.t||'')}</textarea><textarea class="qn" rows="2" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 내 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
 function est(){const p=+$('#fPages').value||0;$('#fEst').textContent=editing&&editing.thick>0?'두께 약 '+(editing.thick/10).toFixed(1)+'cm':p>0?'두께 약 '+(mm({pages:p})/10).toFixed(1)+'cm':'쪽수로 책 두께를 계산해요'}
 function fitCov(){const r=$('#cbox')&&$('#cbox').nextElementSibling,c=$('#fCov');if(!r||!c)return;const h=r.offsetHeight;if(!h)return;c.style.height=h+'px';c.style.width=Math.round(h*2/3)+'px'}
 function drawCov(){if(!editing)return;$('#fCov').innerHTML=cover({...editing,title:$('#fTitle').value||'제목',author:$('#fAuthor').value,publisher:$('#fPub').value});fitCov()}
@@ -611,7 +623,7 @@ const badGenre=g=>!g||/접기/.test(g)||/^(국내도서|외국도서|eBook|전�
 function fillGenre(v){if(editing)editing.genre=v||'';$('#fGenre').textContent=v?'장르 · '+v:''}
 function openEdit(id){
   const b=id?books.find(x=>x.id===id):null;if(id&&!b)return;
-  editing=b?JSON.parse(JSON.stringify(b)):{id:newId(),status:'reading',quotes:[],start:today(),createdAt:Date.now()};
+  const dr=getDraft();editing=dr&&(b?dr.id===b.id:dr._new)?dr:b?JSON.parse(JSON.stringify(b)):{id:newId(),status:'reading',quotes:[],start:today(),createdAt:Date.now()};
   cands=[];lookup.last=null;renderCands();
   $('#dlgT').textContent=b?'':'책 기록하기';$('#dlgT').classList.toggle('hide',!!b);
   $('#fTitle').value=editing.title||'';$('#fAuthor').value=editing.author||'';$('#fPub').value=editing.publisher||'';$('#fPages').value=editing.pages||'';$('#fPages').dataset.auto='';
@@ -621,6 +633,7 @@ function openEdit(id){
   $('#delB').classList.toggle('hide',!b);drawCov();$('#ov').classList.remove('hide');document.body.style.overflow='hidden';requestAnimationFrame(fitCov);
   if(!b)setTimeout(()=>$('#fTitle').focus(),30);
   if(b&&!okImg(b.cover))lookupSoon();
+  editSnap=editing===dr?'':formSnap();
 }
 
 let ilist=[],iid=null;
@@ -635,15 +648,28 @@ function openInfo(id,list){
     <h2 id="iT">${esc(b.title)}</h2><p class="isub">${esc([b.author,b.publisher].filter(Boolean).join(' · ')||'작가 미입력')}</p>
     <div class="ifacts">${facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
     ${b.oneLine?`<p class="ione" title="${esc(b.oneLine)}">${esc(b.oneLine)}</p>`:''}</div></div>
-    ${b.desc?`<div class="idesc"><h3>책 소개</h3><div class="imemo"><div class="dtext">${esc(b.desc)}</div></div><button type="button" class="dmore hide" data-dmore>더보기</button></div>`:''}
+    ${b.plot?`<details class="iplot"><summary><span>줄거리</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="imemo">${esc(b.plot)}</div></details>`:''}
     ${b.memo?`<div class="imine"><h3>메모</h3><div class="imemo">${esc(b.memo)}</div></div>`:''}
     ${qs.length?`<div class="iq"><h3>좋았던 문장 ${qs.length}개</h3>${qs.map(q=>`<blockquote>${esc(q.t)}<small>${q.p?'p.'+esc(q.p):''}${q.d?(q.p?' · ':'')+fmt(q.d):''}</small>${q.n?`<span class="qnote">${esc(q.n)}</span>`:''}</blockquote>`).join('')}</div>`:''}
     <button type="button" class="iclose" data-iclose aria-label="닫기">×</button>`;
   $('#iv').classList.remove('hide');document.body.style.overflow='hidden';
   {const d=document.querySelector('#ibox .dtext'),mb=document.querySelector('#ibox [data-dmore]');if(d&&mb){d.classList.add('clip');if(d.scrollHeight>d.clientHeight+4)mb.classList.remove('hide');else d.classList.remove('clip')}}
+  ensurePlot(b);
   if(b.dv!==2||!b.desc||badGenre(b.genre)||/(\.\.\.|…)\s*$/.test(b.desc)||!(+b.bh>0))enrich(b);
 }
 /* 예전에 저장한 책: 책 소개·책 높이·표지·책등을 알라딘에서 채워 넣기 */
+/* 줄거리: 책마다 한 번 AI가 정리해서 저장 */
+const plotBusy=new Set();let plotOff=false;
+async function ensurePlot(b){
+  if(!API_URL||plotOff||!b||!b.title||b.plot||b.plotTried||plotBusy.has(b.id))return;plotBusy.add(b.id);
+  try{
+    const r=await apiPost({action:'plot',title:b.title,author:b.author||'',publisher:b.publisher||'',desc:b.desc||''});
+    const cur=books.find(x=>x.id===b.id);if(!cur)return;const nb=JSON.parse(JSON.stringify(cur));
+    if(r.plot)nb.plot=r.plot;else nb.plotTried=true;
+    await save(nb);if(iid===b.id&&!editing&&r.plot)openInfo(b.id,ilist);
+  }catch(e){if(/nokey|token|unknown action/.test(String(e)))plotOff=true}
+  finally{plotBusy.delete(b.id)}
+}
 const enriched=new Set();
 async function enrich(b){
   if(!API_URL||enriched.has(b.id))return;enriched.add(b.id);
@@ -670,12 +696,13 @@ document.addEventListener('click',e=>{
   const t=e.target;
   const tab=t.closest('.tab');if(tab){view=tab.dataset.view;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===tab));['shelf','cal','quotes','stats'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==view));renderAll();return}
   const f=t.closest('[data-f]');if(f){filter=f.dataset.f;renderShelf();return}
+  const cb=t.closest('[data-cb]');if(cb){const ids=[...new Set([...document.querySelectorAll('#calGrid [data-cb]')].map(x=>x.dataset.cb))];openInfo(cb.dataset.cb,ids);return}
   const st=t.closest('[data-dstep]');if(st){const c=st.closest('.day').querySelector('.dcov');c.scrollBy({left:c.clientWidth*(+st.dataset.dstep),behavior:'smooth'});return}
   const day=t.closest('[data-day]');if(day){calSel=day.dataset.day===calSel?null:day.dataset.day;renderCal();return}
   const r=t.closest('[data-r]');if(r){const v=+r.dataset.r;setRate(v===rating?0:v);return}
   const cd=t.closest('[data-cand]');if(cd){applyCand(cands[+cd.dataset.cand],false);return}
   if(t.closest('[data-delq]')){t.closest('.qrow').remove();return}
-  if(t.closest('#ov')){if(t.id==='ov')closeEdit();return}
+  if(t.closest('#ov')){if(t.id==='ov')dismissEdit();return}
   if(t.closest('#iv')){
     if(t.id==='iv'||t.closest('[data-iclose]')){closeInfo();return}
     const nv=t.closest('[data-inav]');if(nv){const j=ilist.indexOf(iid)+(+nv.dataset.inav);if(ilist[j])openInfo(ilist[j]);return}
@@ -688,26 +715,41 @@ document.addEventListener('click',e=>{
   const card=t.closest('[data-id]');if(card){const box=card.parentElement.closest('#wall,#shelf');openInfo(card.dataset.id,box?[...box.querySelectorAll('[data-id]')].map(x=>x.dataset.id):null);return}
 });
 $('#addBtn').onclick=()=>openEdit(null);
-$('#cancelB').onclick=closeEdit;
-$('#addQ').onclick=()=>{qRow({});const l=$('#fQ').lastElementChild;l&&l.querySelector('textarea').focus()};
+$('#cancelB').onclick=dismissEdit;
+$('#addQ').onclick=()=>{qRow({});const l=$('#fQ').lastElementChild;if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.querySelector('.qt').focus({preventScroll:true})}};
 $('#fPages').oninput=()=>{$('#fPages').dataset.auto='';if(editing)editing.thick=editing.thick;est()};
 ['#fTitle','#fAuthor','#fPub'].forEach(s=>$(s).addEventListener('input',()=>{clearTimeout(drawCov.t);drawCov.t=setTimeout(drawCov,250);if(editing&&s==='#fTitle'&&editing.autoPick!==false)editing.autoPick=true;lookupSoon()}));
 document.querySelectorAll('[name=st]').forEach(r=>r.onchange=()=>{if(r.value==='read'&&!$('#fEnd').value)$('#fEnd').value=today();if(r.value==='reading'&&!$('#fStart').value)$('#fStart').value=today()});
 let delArm=false;
 $('#delB').onclick=async()=>{if(!delArm){delArm=true;$('#delB').textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{delArm=false;$('#delB').textContent='삭제'},3000);return}
-  delArm=false;$('#delB').textContent='삭제';const id=editing.id;closeEdit();try{await remove(id);toast('삭제했어요')}catch(e){toast('삭제가 서버에 반영되지 않았어요')}};
-$('#form').onsubmit=async e=>{
-  e.preventDefault();if(!editing)return;
-  const b=editing,title=$('#fTitle').value.trim();if(!title){$('#fTitle').focus();return}
-  b.title=title;b.author=$('#fAuthor').value.trim();b.publisher=$('#fPub').value.trim();b.status=(document.querySelector('[name=st]:checked')||{}).value||'reading';
+  delArm=false;$('#delB').textContent='삭제';const id=editing.id;closeEdit();dropDraft(id);try{await remove(id);toast('삭제했어요')}catch(e){toast('삭제가 서버에 반영되지 않았어요')}};
+function collect(b){
+  b.title=$('#fTitle').value.trim();b.author=$('#fAuthor').value.trim();b.publisher=$('#fPub').value.trim();b.status=(document.querySelector('[name=st]:checked')||{}).value||'reading';
   b.pages=+$('#fPages').value||null;b.start=$('#fStart').value||null;b.end=$('#fEnd').value||null;b.rating=rating;
   b.oneLine=$('#fOne').value.trim();b.memo=$('#fMemo').value.trim();delete b.autoPick;
-  b.quotes=[...document.querySelectorAll('#fQ .qrow')].map(r=>({p:r.querySelector('.qp').value.trim(),t:r.querySelector('.qt').value.trim(),n:r.querySelector('.qn').value.trim(),d:r.dataset.d})).filter(x=>x.t);
-  closeEdit();if(iid)closeInfo();
-  try{await save(b);toast('저장했어요')}catch(err){toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요')}
-};
+  b.quotes=[...document.querySelectorAll('#fQ .qrow')].map(r=>({p:r.querySelector('.qp').value.trim(),t:r.querySelector('.qt').value.trim(),n:r.querySelector('.qn').value.trim(),d:r.dataset.d})).filter(x=>x.t||x.n);
+  return b}
+let editSnap='';
+function formSnap(){return JSON.stringify([...document.querySelectorAll('#form input,#form textarea')].map(x=>x.type==='radio'?x.checked:x.value).concat(rating))}
+const DKEY='rl_draft';
+function getDraft(){try{return JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){return null}}
+function setDraft(b){try{localStorage.setItem(DKEY,JSON.stringify(b))}catch(e){}}
+function dropDraft(id){try{const d=getDraft();if(d&&(!id||d.id===id))localStorage.removeItem(DKEY)}catch(e){}}
+async function commit(auto){
+  if(!editing)return;const dirty=formSnap()!==editSnap;
+  if(auto&&!dirty){closeEdit();return}
+  const b=collect(editing);
+  if(!b.title){if(!auto){$('#fTitle').focus();return}
+    setDraft(Object.assign(b,{_new:!books.some(x=>x.id===b.id)}));closeEdit();toast('제목이 없어서 임시로 보관해 두었어요');return}
+  delete b._new;const reopen=auto&&iid===b.id;closeEdit();if(!auto&&iid)closeInfo();
+  try{await save(b);dropDraft(b.id);toast(auto?'자동으로 저장했어요':'저장했어요');ensurePlot(b)}catch(err){setDraft(b);toast('서버에 저장하지 못했어요. 기록은 이 기기에 보관해 두었어요')}
+  if(reopen)openInfo(b.id);
+}
+function dismissEdit(){commit(true)}
+$('#form').onsubmit=e=>{e.preventDefault();commit(false)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&editing&&formSnap()!==editSnap){const c=collect(JSON.parse(JSON.stringify(editing)));c._new=!books.some(x=>x.id===c.id);setDraft(c)}});
 addEventListener('resize',()=>{if(editing)fitCov()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(editing)closeEdit();else if(iid)closeInfo()}else if(iid&&!editing&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const j=ilist.indexOf(iid)+(e.key==='ArrowLeft'?-1:1);if(ilist[j])openInfo(ilist[j])}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(editing)dismissEdit();else if(iid)closeInfo()}else if(iid&&!editing&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const j=ilist.indexOf(iid)+(e.key==='ArrowLeft'?-1:1);if(ilist[j])openInfo(ilist[j])}});
 $('#q').oninput=renderShelf;$('#sort').onchange=renderShelf;$('#qq').oninput=renderQuotes;
 $('#yr').onchange=e=>{year=+e.target.value;renderStats()};
 let popY=0;
@@ -729,6 +771,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   if(!API_URL){mode='ready';setNote('앱스 스크립트 주소를 넣기 전이라 이 기기에만 저장되고, 표지도 불러올 수 없어요.');renderAll();return}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();mode='ready';setNote('');renderAll();
+    setTimeout(async()=>{for(const b of books.filter(x=>x.status!=='want'&&!x.plot&&!x.plotTried).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
   catch(e){mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
 }
