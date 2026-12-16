@@ -29,9 +29,11 @@ button,label.btn{cursor:pointer}
 </head>
 <body>
 <style>
-.banner{position:relative;width:100%;aspect-ratio:1543/761;max-height:560px;overflow:hidden;background:#3a4560}
-.banner img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
-.banner::after{content:"";position:absolute;left:0;bottom:0;width:60%;height:45%;background:linear-gradient(20deg,rgba(15,20,32,.55) 0%,rgba(15,20,32,0) 70%)}
+.banner{position:relative;width:100%;height:min(calc(100vw * 761 / 1543),600px);overflow:hidden;background:#3a4560}
+.banner .bbg{position:absolute;inset:0;background:#2b3550 url(bg_wide.jpg) center/auto 100% no-repeat}
+.banner>img{position:relative;height:100%;width:100%;object-fit:cover;display:block;margin:0 auto}
+@media(min-width:1217px){.banner>img{width:auto;aspect-ratio:1543/761}}
+.banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 0% 100%,rgba(15,20,32,.5),rgba(15,20,32,0) 100%)}
 .bq{position:absolute;right:max(18px,calc((100% - 1240px)/2 + 18px));top:50%;transform:translateY(-50%);z-index:2;width:min(380px,44%);text-align:left;border:0;background:none;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
 .bq{text-align:left}
 .bq .qm{display:block;width:19px;height:15px;opacity:.95;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
@@ -86,7 +88,7 @@ button,label.btn{cursor:pointer}
 @media(max-width:600px){.wall{--rowh:200px}.shelfbox{padding:16px 12px}.bk2 .vp{display:none}.bk2::after{bottom:24px}.bk2 .vt{max-height:calc(100% - 50px)}.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.nums b{font-size:22px}.nums span{font-size:12px}.add{width:100%}}
 </style>
 <header>
-  <div class="banner"><img src="bg.jpg" alt="연못에서 배를 타고 수련을 따는 두 여인을 그린 그림"><div class="wrap"><h1 class="ttl"><img src="title.png" alt="Reading Journal"></h1></div><button type="button" class="bq hide" id="bq"></button><div class="wrap" style="display:none"></div></div>
+  <div class="banner"><div class="bbg" aria-hidden="true"></div><img src="bg.jpg" alt="연못에서 배를 타고 수련을 따는 두 여인을 그린 그림"><div class="wrap"><h1 class="ttl"><img src="title.png" alt="Reading Journal"></h1></div><button type="button" class="bq hide" id="bq"></button><div class="wrap" style="display:none"></div></div>
 </header>
 <div class="wrap" style="padding-top:18px"><div class="note hide" id="note"></div>
 <section class="glass shelfbox" aria-label="책장">
@@ -270,7 +272,13 @@ button,label.btn{cursor:pointer}
 </main>
 
 <style>
-.ov{position:fixed;inset:0;background:rgba(15,20,35,.5);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.ov{position:fixed;inset:0;background:rgba(15,20,35,.5);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.ov .dlg{max-width:100%;min-width:0;overflow:hidden}
+.ov input,.ov textarea,.ov select{min-width:0;max-width:100%;box-sizing:border-box}
+.ov input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;background:var(--card)}
+.ov input[type=date]::-webkit-date-and-time-value{text-align:left}
+#fMemo{min-height:170px;resize:vertical;line-height:1.65}
+@media(max-width:600px){.ov{padding:12px 8px;touch-action:pan-y}.ov .dlg{padding:18px 16px}.three{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}.three>label:first-child{grid-column:1/-1}#fMemo{min-height:220px}}
 .dlg{background:light-dark(#fff,#1b2030);border-radius:22px;width:min(700px,100%);padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
 .dlg h2{font-size:22px;margin-bottom:16px}
 .top2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:12px}
@@ -293,8 +301,8 @@ button,label.btn{cursor:pointer}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:520px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three .f:first-child{grid-column:1/-1}}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg label{flex:1 1 auto;cursor:pointer}
-.seg input{position:absolute;opacity:0}
+.seg label{flex:1 1 auto;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;margin:0}
 .seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 8px;min-height:44px;font-size:15px}
 .seg input:checked+span{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700}
 .seg input:focus-visible+span{outline:3px solid var(--acc)}
@@ -351,7 +359,7 @@ button,label.btn{cursor:pointer}
     </div>
     <div class="f"><span>평점</span><div class="rate" id="fRate"></div></div>
     <label class="f"><span>한줄평</span><input id="fOne" maxlength="120" autocomplete="off"></label>
-    <label class="f"><span>메모</span><textarea id="fMemo" rows="4" placeholder="줄거리, 인물, 떠오른 생각을 적어 두면 나중에 기억이 살아나요"></textarea></label>
+    <label class="f"><span>메모</span><textarea id="fMemo" rows="7" placeholder="줄거리, 인물, 떠오른 생각을 적어 두면 나중에 기억이 살아나요"></textarea></label>
     <div class="f"><span>좋았던 페이지와 문장</span><div id="fQ"></div><div><button type="button" class="ghost" id="addQ">+ 문장 추가</button></div></div>
     <div class="acts"><button type="button" class="danger" id="delB">삭제</button><span class="sp"></span><button type="button" class="ghost" id="cancelB">취소</button><button type="submit" class="primary">저장</button></div>
   </form>
@@ -712,6 +720,7 @@ document.addEventListener('click',()=>{if(!$('#calPop').classList.contains('hide
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#calPop').classList.contains('hide'))togglePop(false)});
 $('#prevM').onclick=()=>{cal.setMonth(cal.getMonth()-1);renderCal()};
 $('#nextM').onclick=()=>{cal.setMonth(cal.getMonth()+1);renderCal()};
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#ov textarea')){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,window.innerHeight*.7)+'px'}});
 $('#calToday').onclick=()=>{const n=new Date();cal=new Date(n.getFullYear(),n.getMonth(),1);renderCal()};
 
 /* ---------- 시작 ---------- */
