@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>독서 기록</title>
 <meta name="theme-color" content="#2f3a52">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+html,body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none;touch-action:manipulation}
+img,svg,video{max-width:100%}
 h1,h2,h3,blockquote{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button,label.btn{cursor:pointer}
@@ -29,6 +31,13 @@ button,label.btn{cursor:pointer}
 </head>
 <body>
 <style>
+ #lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#1d2433 url(bg.jpg) center/cover}
+#lock::before{content:"";position:absolute;inset:0;background:rgba(15,20,32,.45)}
+.lockbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(320px,86vw)}
+.lockbox img{width:100%;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));margin-bottom:8px}
+.lockbox input{width:100%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.92);border-radius:12px;padding:12px 14px;font-size:16px;color:#1d2433}
+.lockbox button{width:100%;border:0;border-radius:999px;padding:12px;font-size:16px;font-weight:700;background:#1d2433;color:#fff}
+.lockbox p{margin:0;min-height:1.4em;color:#fff;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .banner{position:relative;width:100%;aspect-ratio:1543/761;overflow:hidden;background:#3a4560}
 .banner>img{position:relative;height:100%;width:100%;object-fit:cover;display:block;margin:0 auto}
 .banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 0% 100%,rgba(15,20,32,.5),rgba(15,20,32,0) 100%)}
@@ -272,7 +281,7 @@ button,label.btn{cursor:pointer}
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(15,20,35,.5);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-.ov .dlg{max-width:100%;min-width:0;overflow:hidden}
+.ov .dlg{max-width:100%;min-width:0;overflow:clip}
 .ov input,.ov textarea,.ov select{min-width:0;max-width:100%;box-sizing:border-box}
 .ov input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;background:var(--card)}
 .ov input[type=date]::-webkit-date-and-time-value{text-align:left}
@@ -380,9 +389,14 @@ button,label.btn{cursor:pointer}
 .ione{font:500 18px/1.5 "Noto Serif KR",serif;margin:12px 0 0;padding-left:12px;border-left:4px solid var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--acc);padding-left:8px}
 .info{position:relative}
-.iedit{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.iedit{position:absolute;top:14px;right:66px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
 .iedit svg{width:20px;height:20px}
-.iclose{display:block;margin:22px auto 0;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;color:var(--ink)}
+.iclose{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0}
+.itop .meta,.itop h2{margin-right:96px!important}
+.ibar{position:sticky;top:10px;height:0;margin:-8px -8px 8px 0;display:flex;justify-content:flex-end;gap:8px;z-index:6}
+.ibar .iedit,.ibar .iclose{position:static;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+@media(max-width:600px){.ibar{margin-top:-54px;margin-bottom:54px;top:6px}}
+@media(max-width:520px){#ibox{padding-top:68px!important}.itop .meta,.itop h2{margin-right:0!important}}
 .itop>div:last-child{padding-right:44px}
 .idesc h3,.imine h3{font-size:16px;margin:18px 0 8px}
 .iplot{margin-top:18px}
@@ -414,7 +428,7 @@ button,label.btn{cursor:pointer}
 <script>
 /* ===== 여기 두 줄만 바꿔 주세요 ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxBjXEQYRoGpEx5VN2xMikc5lZcgpIhleQvfrY8v6wZPd7-zFDcQTwOaCXK2EMs5THAEw/exec';   // 앱스 스크립트 '웹 앱' 주소 (https://script.google.com/macros/s/.../exec)
-const TOKEN   = '0312';   // 앱스 스크립트 Code.gs 맨 위 TOKEN과 똑같은 글자
+let TOKEN = (()=>{try{return localStorage.getItem('rl_token')||''}catch(e){return ''}})();   // 비밀번호는 이 파일에 적지 않고, 처음 한 번 입력하면 이 기기에만 기억해요
 /* ==================================== */
 {
 const $=s=>document.querySelector(s);
@@ -642,7 +656,7 @@ function openInfo(id,list){
   iid=id;if(list)ilist=list;if(!ilist.includes(id))ilist=books.map(x=>x.id);
   const qs=b.quotes||[];
   const facts=[b.pages?b.pages+'쪽 · 두께 약 '+(mm(b)/10).toFixed(1)+'cm':'',b.start?'시작 '+fmt(b.start):'',b.end&&b.status==='read'?'완독 '+fmt(b.end):''].filter(Boolean);
-  $('#ibox').innerHTML=`<button type="button" class="iedit" data-iedit aria-label="기록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+  $('#ibox').innerHTML=`<div class="ibar"><button type="button" class="iedit" data-iedit aria-label="기록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="iclose" data-iclose aria-label="닫기">×</button></div>
     <div class="itop">${cover(b)}<div>
     <div class="meta" style="margin:0 0 6px"><span class="badge s-${esc(b.status)}">${ST[b.status]||''}</span>${stars(b.rating)}</div>
     <h2 id="iT">${esc(b.title)}</h2><p class="isub">${esc([b.author,b.publisher].filter(Boolean).join(' · ')||'작가 미입력')}</p>
@@ -651,7 +665,7 @@ function openInfo(id,list){
     <details class="iplot" open><summary><span>줄거리</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="imemo${b.plot?'':' pwait'}">${b.plot?esc(b.plot):'준비 중'}</div></details>
     ${b.memo?`<div class="imine"><h3>메모</h3><div class="imemo">${esc(b.memo)}</div></div>`:''}
     ${qs.length?`<div class="iq"><h3>좋았던 문장 ${qs.length}개</h3>${qs.map(q=>`<blockquote>${esc(q.t)}<small>${q.p?'p.'+esc(q.p):''}${q.d?(q.p?' · ':'')+fmt(q.d):''}</small>${q.n?`<span class="qnote">${esc(q.n)}</span>`:''}</blockquote>`).join('')}</div>`:''}
-    <button type="button" class="iclose" data-iclose aria-label="닫기">×</button>`;
+`;
   $('#iv').classList.remove('hide');document.body.style.overflow='hidden';
   {const d=document.querySelector('#ibox .dtext'),mb=document.querySelector('#ibox [data-dmore]');if(d&&mb){d.classList.add('clip');if(d.scrollHeight>d.clientHeight+4)mb.classList.remove('hide');else d.classList.remove('clip')}}
   ensurePlot(b);
@@ -766,14 +780,24 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 $('#calToday').onclick=()=>{const n=new Date();cal=new Date(n.getFullYear(),n.getMonth(),1);renderCal()};
 
 /* ---------- 시작 ---------- */
+function showLock(msg){
+  let l=$('#lock');
+  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button type="submit">열기</button><p id="lockM" role="alert"></p></form>`;document.body.appendChild(l);
+    $('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim();if(!v)return;TOKEN=v;$('#lockM').textContent='';
+      try{await apiGet({action:'list'});try{localStorage.setItem('rl_token',v)}catch(_){ }l.remove();document.body.style.overflow='';init()}
+      catch(err){TOKEN='';$('#lockM').textContent=/token/.test(String(err))?'비밀번호가 맞지 않아요':/locked/.test(String(err))?'잠시 뒤에 다시 해 주세요':'연결하지 못했어요. 잠시 뒤에 다시 해 주세요'}}}
+  $('#lockM').textContent=msg||'';document.body.style.overflow='hidden';setTimeout(()=>$('#lockP').focus(),50);
+}
 async function init(){
+  if(API_URL&&!TOKEN){showLock();return}
   try{books=JSON.parse(localStorage.getItem('readlog-books')||'[]');}catch(e){books=[]}
   if(books.length){mode='ready';renderAll()}
   if(!API_URL){mode='ready';setNote('앱스 스크립트 주소를 넣기 전이라 이 기기에만 저장되고, 표지도 불러올 수 없어요.');renderAll();return}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();mode='ready';setNote('');renderAll();
     setTimeout(async()=>{for(const b of books.filter(x=>!x.plot).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
-  catch(e){mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
+  catch(e){if(/token/.test(String(e))){TOKEN='';try{localStorage.removeItem('rl_token');localStorage.removeItem('readlog-books')}catch(_){ }books=[];renderAll();showLock('비밀번호가 바뀌었어요. 새 비밀번호를 입력해 주세요');return}
+    mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
 }
 renderShelf();init();
 }
