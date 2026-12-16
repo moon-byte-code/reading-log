@@ -391,6 +391,7 @@ button,label.btn{cursor:pointer}
 .iplot summary svg{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .iplot[open] summary svg{transform:rotate(180deg)}
 .iplot .imemo{margin-top:8px;font-size:15px;line-height:1.75}
+.iplot .pwait{color:var(--mut)}
 .idesc .imemo{font-size:15px;line-height:1.7}
 .dtext.clip{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .dmore{border:0;background:none;color:var(--acc);font-weight:700;padding:8px 2px;min-height:40px}
@@ -647,7 +648,7 @@ function openInfo(id,list){
     <h2 id="iT">${esc(b.title)}</h2><p class="isub">${esc([b.author,b.publisher].filter(Boolean).join(' · ')||'작가 미입력')}</p>
     <div class="ifacts">${facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
     ${b.oneLine?`<p class="ione" title="${esc(b.oneLine)}">${esc(b.oneLine)}</p>`:''}</div></div>
-    ${b.plot?`<details class="iplot"><summary><span>줄거리</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="imemo">${esc(b.plot)}</div></details>`:''}
+    <details class="iplot" open><summary><span>줄거리</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="imemo${b.plot?'':' pwait'}">${b.plot?esc(b.plot):'준비 중'}</div></details>
     ${b.memo?`<div class="imine"><h3>메모</h3><div class="imemo">${esc(b.memo)}</div></div>`:''}
     ${qs.length?`<div class="iq"><h3>좋았던 문장 ${qs.length}개</h3>${qs.map(q=>`<blockquote>${esc(q.t)}<small>${q.p?'p.'+esc(q.p):''}${q.d?(q.p?' · ':'')+fmt(q.d):''}</small>${q.n?`<span class="qnote">${esc(q.n)}</span>`:''}</blockquote>`).join('')}</div>`:''}
     <button type="button" class="iclose" data-iclose aria-label="닫기">×</button>`;
@@ -660,11 +661,11 @@ function openInfo(id,list){
 /* 줄거리: 책마다 한 번 AI가 정리해서 저장 */
 const plotBusy=new Set();let plotOff=false;
 async function ensurePlot(b){
-  if(!API_URL||plotOff||!b||!b.title||b.plot||(b.plotTry2&&Date.now()-b.plotTry2<12*36e5)||plotBusy.has(b.id))return;plotBusy.add(b.id);
+  if(!API_URL||plotOff||!b||!b.title||b.plot||plotBusy.has(b.id))return;plotBusy.add(b.id);
   try{
     const r=await apiPost({action:'plot',title:b.title,author:b.author||'',publisher:b.publisher||'',desc:b.desc||''});
     const cur=books.find(x=>x.id===b.id);if(!cur)return;const nb=JSON.parse(JSON.stringify(cur));
-    if(r.plot){nb.plot=r.plot;delete nb.plotTry2}else nb.plotTry2=Date.now();
+    if(!r.plot)return;nb.plot=r.plot;delete nb.plotTry2;
     await save(nb);if(iid===b.id&&!editing&&r.plot)openInfo(b.id,ilist);
   }catch(e){if(/nokey|token|unknown action/.test(String(e)))plotOff=true}
   finally{plotBusy.delete(b.id)}
@@ -770,7 +771,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   if(!API_URL){mode='ready';setNote('앱스 스크립트 주소를 넣기 전이라 이 기기에만 저장되고, 표지도 불러올 수 없어요.');renderAll();return}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();mode='ready';setNote('');renderAll();
-    setTimeout(async()=>{for(const b of books.filter(x=>!x.plot&&!(x.plotTry2&&Date.now()-x.plotTry2<12*36e5)).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
+    setTimeout(async()=>{for(const b of books.filter(x=>!x.plot).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
   catch(e){mode='ready';setNote('서버에 연결하지 못해 마지막으로 불러온 기록을 보여 주고 있어요.');renderAll()}
 }
