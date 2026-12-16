@@ -663,7 +663,7 @@ const plotBusy=new Set();let plotOff=false;
 async function ensurePlot(b){
   if(!API_URL||plotOff||!b||!b.title||b.plot||plotBusy.has(b.id))return;plotBusy.add(b.id);
   try{
-    const r=await apiPost({action:'plot',title:b.title,author:b.author||'',publisher:b.publisher||'',desc:b.desc||''});
+    const r=await apiPost({action:'plot',title:b.title,author:b.author||'',publisher:b.publisher||'',desc:b.desc||'',itemId:b.itemId||''});
     const cur=books.find(x=>x.id===b.id);if(!cur)return;const nb=JSON.parse(JSON.stringify(cur));
     if(!r.plot)return;nb.plot=r.plot;delete nb.plotTry2;
     await save(nb);if(iid===b.id&&!editing&&r.plot)openInfo(b.id,ilist);
