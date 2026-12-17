@@ -44,6 +44,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ error: 'bad json' }); }
   if (d.action === 'reg') { try { return out_(reg_(d)); } catch (err) { return out_({ error: String(err) }); } }   // 짧은 친구 코드 발급
+  if (d.action === 'follow' && !d.token) { try { return out_(follow_(d)); } catch (err) { return out_({ error: String(err) }); } }   // 누가 나를 친구로 추가했다는 알림
   if (d.action === 'comment' && !d.token) { try { return out_(friendComment_(d)); } catch (err) { return out_({ error: String(err) }); } }   // 친구가 다는 댓글
   const a = auth_(d.token); if (a) return out_({ error: a });
   if (d.action === 'plot') return out_(plot_(d));
@@ -55,6 +56,7 @@ function doPost(e) {
     if (d.action === 'delete' && d.id) { del_(String(d.id)); return out_({ ok: true }); }
     if (d.action === 'comment') { return out_({ ok: true, comment: addComment_(d.on, (list_().settings || {}).nick || '나', '', d.t, true) }); }   // 내 기록에 내가 다는 답글
     if (d.action === 'delcomment' && d.id) { if (String(d.id).indexOf('__c_') === 0) del_(String(d.id)); return out_({ ok: true }); }
+    if (d.action === 'delfollower' && d.code) { const r = row_('__followers'), L = r ? JSON.parse(sheet_().getRange(r, 2).getValue()) : []; put_('__followers', L.filter(function (f) { return f.code !== d.code; })); return out_({ ok: true }); }
     if (d.action === 'settings' && d.settings) { put_('__settings', d.settings); return out_({ ok: true }); }
     if (d.action === 'import' && Array.isArray(d.books)) { return out_({ ok: true, count: import_(d.books) }); }
     return out_({ error: 'unknown action' });
@@ -64,15 +66,16 @@ function doPost(e) {
 
 function list_() {
   const v = sheet_().getDataRange().getValues();
-  const books = [], comments = []; let settings = null;
+  const books = [], comments = []; let settings = null, followers = [];
   for (let i = 1; i < v.length; i++) {
     if (!v[i][0]) continue;
     let o; try { o = JSON.parse(v[i][1]); } catch (err) { continue; }
     if (String(v[i][0]) === '__settings') { settings = o; continue; }
+    if (String(v[i][0]) === '__followers') { followers = Array.isArray(o) ? o : []; continue; }
     if (String(v[i][0]).indexOf('__c_') === 0) { o.id = String(v[i][0]); comments.push(o); continue; }
     if (String(v[i][0]).indexOf('__') !== 0 && o) books.push(o);
   }
-  return { books: books, settings: settings, comments: comments };
+  return { books: books, settings: settings, comments: comments, followers: followers };
 }
 function row_(id) {
   const sh = sheet_(), n = sh.getLastRow();
@@ -482,6 +485,31 @@ function friendComment_(d) {
   cache.put(ck, String(n + 1), 3600);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try { return { ok: true, comment: addComment_(d.on, d.nick, d.from, d.t, false) }; } finally { lock.releaseLock(); }
+}
+
+/* ---------- 나를 추가한 사람 ----------
+   친구가 내 코드를 추가하면 그 사람 화면이 여기로 알려 줘요. 그 사람의 공유 코드가 진짜인지 확인한 뒤에만 남겨요. */
+function follow_(d) {
+  const k = PROPS_.getProperty('SHARE');
+  if (!k || d.s !== k) return { error: 'share' };
+  const from = String(d.from || '');
+  let o = null;
+  try { let b = from.replace(/^RJ-/, ''); while (b.length % 4) b += '='; o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString()); } catch (err) { return { error: 'from' }; }
+  if (!o || !/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(String(o.u || '')) || !/^\w{8,40}$/.test(String(o.k || ''))) return { error: 'from' };
+  const cache = CacheService.getScriptCache(), ck = 'fw:' + Utilities.base64EncodeWebSafe(o.u).slice(0, 80), n = +(cache.get(ck) || 0);
+  if (n >= 10) return { error: 'toomany' };
+  cache.put(ck, String(n + 1), 3600);
+  const chk = JSON.parse(UrlFetchApp.fetch(o.u + '?action=public&s=' + encodeURIComponent(o.k), { muteHttpExceptions: true }).getContentText() || '{}');
+  if (chk.error) return { error: 'from' };
+  const sc = String(d.short || '').toUpperCase(), nick = String(chk.nick || d.nick || '친구').slice(0, 20);
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const r = row_('__followers'); let L = r ? JSON.parse(sheet_().getRange(r, 2).getValue() || '[]') : [];
+    L = L.filter(function (f) { try { let b = String(f.code).replace(/^RJ-/, ''); while (b.length % 4) b += '='; return JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString()).u !== o.u; } catch (e) { return true; } });
+    L.unshift({ code: from, nick: nick, short: /^[A-Z0-9]{5}$/.test(sc) ? sc : '', at: new Date().toISOString() });
+    put_('__followers', L.slice(0, 200));
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- 짧은 친구 코드 (5자리) ----------

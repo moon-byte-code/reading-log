@@ -170,6 +170,10 @@ p,li,.calsum,.mile,.empty{word-break:keep-all;overflow-wrap:break-word;text-wrap
 .fpadd{display:flex;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
 .fpadd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--card);color:var(--ink);text-transform:uppercase}
 .fpadd button{border:0;border-radius:10px;padding:0 12px;background:var(--deep);color:#fff;font-size:14px;font-weight:700;min-height:38px}
+.fpfol{margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.fpfol p{margin:0 0 4px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--acc)}
+.fprow.fol span{flex:1;min-width:0;padding:8px 10px;font-size:15px;display:flex;align-items:baseline;gap:8px}.fprow.fol em{font-style:normal;font-size:11.5px;color:var(--mut);margin-left:auto}
+.fpadd2{border:0;border-radius:999px;padding:5px 12px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.tab.tfr.dot{position:relative}.tab.tfr.dot::after{content:'';position:absolute;top:8px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--acc);border:1.5px solid var(--glass)}
 .fpme{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px 4px 2px;font-size:13px;color:var(--mut)}
 .fpme b{flex:1;color:var(--ink);font-size:14px}
 .fpme button{border:1px solid var(--line);border-radius:10px;padding:0 12px;background:none;color:var(--ink);font-size:13px;min-height:32px}
@@ -699,7 +703,7 @@ const DEMO_BOOKS=[
  {id:'dx19',title:'시선으로부터',author:'정세랑',status:'read',pages:340,start:'2026-11-10',end:'2026-11-10',rating:4,quotes:[],createdAt:29},
  {id:'demo3',title:'스토너',author:'존 윌리엄스',publisher:'알에이치코리아',status:'reading',pages:396,start:'2026-12-14',genre:'영미소설',quotes:[],createdAt:3}];
 async function apiGet(params){
-  if(DEMO)return params.action==='list'?{books:JSON.parse(JSON.stringify(DEMO_BOOKS)),settings:{nick:'미리보기',friends:[{code:'RJ-demo-1',nick:'지우',short:'JW2K8'},{code:'RJ-demo-2',nick:'서연',short:'SY4N7'},{code:'RJ-demo-3',nick:'민호',short:'MH9X3'}]},comments:[{id:'dc1',on:'demo1:q1',by:'지우',t:'이 문장 나도 밑줄 그었어!',at:'2026-12-04T10:00:00Z'},{id:'dc2',on:'demo1',by:'서연',t:'이번 겨울에 읽어 볼게요',at:'2026-12-06T09:00:00Z'}]}:{items:[]};
+  if(DEMO)return params.action==='list'?{books:JSON.parse(JSON.stringify(DEMO_BOOKS)),settings:{nick:'미리보기',friends:[{code:'RJ-demo-1',nick:'지우',short:'JW2K8'},{code:'RJ-demo-2',nick:'서연',short:'SY4N7'},{code:'RJ-demo-3',nick:'민호',short:'MH9X3'}]},followers:[{code:'RJ-demo-4',nick:'다은',short:'DA5R6',at:'2026-12-16T09:00:00Z'},{code:'RJ-demo-1',nick:'지우',short:'JW2K8',at:'2026-12-01T09:00:00Z'}],comments:[{id:'dc1',on:'demo1:q1',by:'지우',t:'이 문장 나도 밑줄 그었어!',at:'2026-12-04T10:00:00Z'},{id:'dc2',on:'demo1',by:'서연',t:'이번 겨울에 읽어 볼게요',at:'2026-12-06T09:00:00Z'}]}:{items:[]};
   const u=new URL(API_URL);Object.entries(Object.assign({},params,{token:TOKEN})).forEach(([k,v])=>u.searchParams.set(k,v));
   const r=await fetch(u.toString());const j=await r.json();if(j.error)throw new Error(j.error);return j;
 }
@@ -842,7 +846,10 @@ async function fetchFriend(f){
   const u=new URL(o.u);u.searchParams.set('action','public');u.searchParams.set('s',o.k);
   const r=await fetch(u.toString());const j=await r.json();if(j.error)throw new Error(j.error);return j;
 }
-let comments=[];
+let comments=[],followers=[];
+const codeU=c=>{const o=/^RJ-demo/.test(c)?{u:c}:dec(c);return o&&o.u||c};
+function newFollowers(){const mine=new Set(friends.map(f=>codeU(f.code)));return followers.filter(f=>!mine.has(codeU(f.code)))}
+function updFDot(){let seen='';try{seen=localStorage.getItem('rl_fseen')||''}catch(e){}const t=document.querySelector('.tab[data-view=friends]');if(t)t.classList.toggle('dot',newFollowers().some(f=>(f.at||'')>seen))}
 const ago=iso=>{const d=new Date(iso);if(isNaN(d))return '';const m=(Date.now()-d)/6e4;return m<1?'방금':m<60?Math.floor(m)+'분 전':m<1440?Math.floor(m/60)+'시간 전':m<10080?Math.floor(m/1440)+'일 전':fmt(d.toISOString().slice(0,10))};
 const cmCount=(list,on)=>list.filter(c=>c.on===on).length;
 function thread(list,on,ctx,open){
@@ -868,6 +875,7 @@ function renderFriends(){
   if(fsel===null||!friends[fsel]){let lc='';try{lc=localStorage.getItem('rl_lastf')||''}catch(e){}const k=friends.findIndex(f=>f.code===lc);fsel=friends.length?(k>=0?k:0):null}
   const pop=`<div class="fpop${fpopOpen?'':' hide'}" id="fpop">
     ${friends.map((f,i)=>`<div class="fprow${i===fsel?' on':''}"><button type="button" data-fsel="${i}">${esc(f.nick||'친구')}${f.short?`<small>#${esc(f.short)}</small>`:''}</button><button type="button" class="fpx" data-fdel="${i}" aria-label="${esc(f.nick||'친구')} 친구에서 빼기">×</button></div>`).join('')||'<p class="fpempty">아직 친구가 없어요</p>'}
+    ${(()=>{const nf=newFollowers();return nf.length?`<div class="fpfol"><p>나를 추가한 사람 ${nf.length}</p>${nf.map(f=>`<div class="fprow fol"><span>${esc(f.nick||'친구')}${f.short?`<small>#${esc(f.short)}</small>`:''}<em>${esc(ago(f.at))}</em></span><button type="button" class="fpadd2" data-foladd="${esc(f.code)}">추가</button><button type="button" class="fpx" data-foldel="${esc(f.code)}" aria-label="${esc(f.nick||'친구')} 목록에서 지우기">×</button></div>`).join('')}</div>`:''})()}
     <form class="fpadd" id="fpadd"><input placeholder="친구 코드 5자리" maxlength="80" autocapitalize="characters" aria-label="친구 코드"><button type="submit">추가</button></form>
     <div class="fpme">내 코드 <b data-mycode>${myShort?esc((getNick()||'나')+' #'+myShort):'…'}</b><button type="button" data-copycode>복사</button></div></div>`;
   if(!friends.length){v.innerHTML=`<div class="fzero"><h2>친구 서재</h2><p>친구의 코드 다섯 글자를 넣으면, 친구가 공개한 책장과 책갈피를 볼 수 있어요. 서로 코드를 추가하면 한마디도 주고받을 수 있어요.</p>${pop.replace('class="fpop hide"','class="fpop inline"').replace('class="fpop"','class="fpop inline"')}</div>`;ensureMyCode(false).catch(()=>{});return}
@@ -1126,8 +1134,10 @@ document.addEventListener('click',e=>{
   const bmk=t.closest('[data-bm]');if(bmk){const b=books.find(x=>x.id===bmk.dataset.bm),i=+bmk.dataset.bi;if(b&&b.quotes&&b.quotes[i]){const nb=JSON.parse(JSON.stringify(b));nb.quotes[i].bm=!nb.quotes[i].bm;if(!nb.quotes[i].bm)delete nb.quotes[i].bm;
       save(nb).catch(()=>toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요'));renderQuotes()}return}
   if(t.closest('#bmOnly')){bmOnly=!bmOnly;$('#bmOnly').setAttribute('aria-pressed',bmOnly);renderQuotes();return}
-  if(t.closest('[data-fpop]')){fpopOpen=!fpopOpen;renderFriends();if(fpopOpen)ensureMyCode(false).catch(()=>{});return}
+  if(t.closest('[data-fpop]')){fpopOpen=!fpopOpen;renderFriends();if(fpopOpen){ensureMyCode(false).catch(()=>{});try{localStorage.setItem('rl_fseen',new Date().toISOString())}catch(_){ }updFDot()}return}
   const fs=t.closest('[data-fsel]');if(fs){fsel=+fs.dataset.fsel;fpopOpen=false;fLimit=24;rememberFriend();renderFriends();return}
+  const fa=t.closest('[data-foladd]');if(fa){fa.disabled=true;(async()=>{try{const f=await addFriend(fa.dataset.foladd);fsel=friends.length-1;fpopOpen=false;rememberFriend();renderFriends();updFDot();toast(`'${f.nick}'를 친구로 추가했어요. 이제 한마디도 주고받을 수 있어요`)}catch(err){fa.disabled=false;toast(friendErr(String(err)))}})();return}
+  const fo=t.closest('[data-foldel]');if(fo){const c=fo.dataset.foldel;followers=followers.filter(f=>f.code!==c);if(!DEMO&&API_URL)apiPost({action:'delfollower',code:c}).catch(()=>{});renderFriends();updFDot();return}
   const fd=t.closest('[data-fdel]');if(fd){const k=+fd.dataset.fdel,f=friends[k];if(f&&confirm(`'${f.nick||'친구'}'를 친구에서 뺄까요?`)){friends.splice(k,1);if(fsel===k)fsel=null;else if(fsel>k)fsel--;saveSettings();renderFriends()}return}
   const fys=t.closest('[data-fystep]');if(fys){fStep(+fys.dataset.fystep);return}
   if(t.closest('[data-fyall]')){fAll=!fAll;fLimit=24;renderFriends();return}
@@ -1311,7 +1321,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();
     if(r.settings&&Array.isArray(r.settings.friends))friends=r.settings.friends;
-    comments=Array.isArray(r.comments)?r.comments:[];
+    comments=Array.isArray(r.comments)?r.comments:[];followers=Array.isArray(r.followers)?r.followers:[];updFDot();
     if(!DEMO&&r.settings&&typeof r.settings.nick==='string'){try{r.settings.nick?localStorage.setItem('rl_nick',r.settings.nick):localStorage.removeItem('rl_nick')}catch(_){ }setShelfTitle()}mode='ready';setNote('');renderAll();
     setTimeout(async()=>{for(const b of books.filter(x=>!x.plot).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
@@ -1364,7 +1374,9 @@ async function codeToFriend(c){
 async function addFriend(raw){
   const f=await codeToFriend(raw);
   if(friends.some(x=>x.code===f.code))throw new Error('dup');
-  const d=await fetchFriend(f);f.nick=d.nick||f.nick||'친구';fcache[f.code]=d;friends.push(f);saveSettings();return f}
+  const d=await fetchFriend(f);f.nick=d.nick||f.nick||'친구';fcache[f.code]=d;friends.push(f);saveSettings();notifyFollow(f).catch(()=>{});return f}
+async function notifyFollow(f){if(DEMO||/^RJ-demo/.test(f.code))return;const o=dec(f.code);if(!o||!o.u)return;const from=await myShareCode();
+  await fetch(o.u,{method:'POST',body:JSON.stringify({action:'follow',s:o.k,from,nick:getNick()||'친구',short:myShort||''})})}
 const friendErr=e=>/dup/.test(e)?'이미 추가한 친구예요':/nocode|badcode/.test(e)?'없는 코드예요. 다섯 글자를 다시 확인해 주세요':/share/.test(e)?'더 이상 쓸 수 없는 코드예요. 친구에게 새 코드를 받아 주세요':'친구의 서재에 연결하지 못했어요';
 function copyMyCode(){if(!myShort)return;(navigator.clipboard?navigator.clipboard.writeText(myShort):Promise.reject()).then(()=>toast(`내 코드 ${myShort}를 복사했어요`)).catch(()=>toast(`내 코드는 ${myShort} 예요`))}
 document.addEventListener('click',async e=>{
