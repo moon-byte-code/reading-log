@@ -488,6 +488,8 @@ function friendComment_(d) {
    하연샘 앱스 스크립트가 '주소록' 역할: 코드 → 그 사람의 웹 앱 주소 + 공유 키.
    공유 키로는 그 사람이 '공개'한 것만 볼 수 있어요. */
 const CODE_CH_ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// 제작자 고정 코드: 이 주소로 등록하면 늘 이 코드를 받아요 (O가 섞여 있어 무작위 코드와 겹치지 않아요)
+const FIXED_CODES_ = { 'https://script.google.com/macros/s/AKfycbxBjXEQYRoGpEx5VN2xMikc5lZcgpIhleQvfrY8v6wZPd7-zFDcQTwOaCXK2EMs5THAEw/exec': 'HAYOM' };
 function reg_(d) {
   const u = String(d.u || ''), k = String(d.k || '');
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || !/^\w{8,40}$/.test(k)) return { error: 'bad' };
@@ -499,6 +501,12 @@ function reg_(d) {
     const sh = sheet_(), v = sh.getDataRange().getValues();
     let old = null;
     for (let i = 1; i < v.length; i++) if (String(v[i][0]).indexOf('__r_') === 0) { try { const o = JSON.parse(v[i][1]); if (o.u === u) { old = String(v[i][0]).slice(4); break; } } catch (e) {} }
+    const fixed = FIXED_CODES_[u];
+    if (fixed) {
+      if (old && old !== fixed) del_('__r_' + old);
+      put_('__r_' + fixed, { u: u, k: k, nick: String(d.nick || '').slice(0, 20) });
+      return { code: fixed };
+    }
     if (old && !d.rotate) { put_('__r_' + old, { u: u, k: k, nick: String(d.nick || '').slice(0, 20) }); return { code: old }; }
     if (old) del_('__r_' + old);
     let c = '';

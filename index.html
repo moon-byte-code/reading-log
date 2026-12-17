@@ -1322,7 +1322,7 @@ $('#outB').onclick=()=>{$('#setD').close();if(!confirm('이 기기에서 나갈�
   el.addEventListener('touchend',()=>{ty=null});})();
 /* ---------- 짧은 친구 코드 ---------- */
 const REG_URL='https://script.google.com/macros/s/AKfycbxBjXEQYRoGpEx5VN2xMikc5lZcgpIhleQvfrY8v6wZPd7-zFDcQTwOaCXK2EMs5THAEw/exec';   // 친구 코드 주소록(하연샘 앱스 스크립트)
-let myShort=(()=>{try{return localStorage.getItem('rl_short')||''}catch(e){return ''}})();
+let myShort=(()=>{try{let c=localStorage.getItem('rl_short')||'';if(c&&c!=='HAYOM'&&localStorage.getItem('rl_api')===LEGACY_API){c='';localStorage.removeItem('rl_short')}return c}catch(e){return ''}})();   // 제작자 주소는 고정 코드 HAYOM으로 다시 받아요
 function showMyCode(){const n=getNick()||'나';document.querySelectorAll('[data-mycode]').forEach(el=>el.textContent=myShort?`${n} #${myShort}`:'만드는 중…')}
 async function ensureMyCode(rotate){
   if(DEMO){myShort=rotate?'NEW42':(myShort||'MY7Q2');showMyCode();return myShort}
