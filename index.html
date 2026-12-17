@@ -211,10 +211,13 @@ p,li,.calsum,.mile,.empty{word-break:keep-all;overflow-wrap:break-word;text-wrap
 .fcal .cgrid{margin-top:4px}
 .fcal .day{cursor:default;aspect-ratio:auto!important;height:88px;min-height:0!important}.fcal .cgrid,.fcal .wk{gap:5px}@media(max-width:600px){.fcal .day{height:auto;aspect-ratio:3/4!important}}
 .fcal .dc{cursor:pointer}
-.qcard.fq{position:relative}.qcard.fq blockquote{padding-right:18px}@media(max-width:600px){.fcal .dgen{font-size:0}}.fcalh .calsum{white-space:nowrap;font-size:13px}.qcard .fbm{position:absolute;top:12px;right:12px;margin:0}
+.qcard.fq{position:relative}.qcard.fq blockquote{padding-right:18px}@media(max-width:600px){.fcal .dgen{font-size:0}}.fcalh .calsum{white-space:nowrap;font-size:13px}.qcard .fbm{position:absolute;top:18px;right:18px;margin:0;width:20px;height:20px}.qcard.fq blockquote{padding-right:26px}
 .bmi{width:16px;height:16px;fill:#d23f31;stroke:#d23f31;stroke-width:1.6;stroke-linejoin:round;flex:none;vertical-align:-2px;margin-right:4px}
 button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 .fown{margin:0 0 10px;font-size:13px;color:var(--mut)}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.qfoot small{margin:0!important;flex:1;min-width:0}.qfoot .cbtn{margin:0;padding:4px 0 4px 8px;flex:none}
+.qcm{display:inline-flex;align-items:center;gap:5px;margin:0;flex:none;font-size:13px;color:var(--mut)}.qcm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.qcm.nw{color:var(--acc);font-weight:700}.qcm i{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;font-weight:800}
 .cbtn{display:inline-flex;align-items:center;gap:5px;margin-top:10px;border:0;background:none;padding:6px 8px 6px 0;font-size:13px;color:var(--mut);cursor:pointer;min-height:32px}
 .cbtn:hover{color:var(--ink)}
 .cbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -280,7 +283,19 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 .tab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
-.tab.tfr{margin-left:auto;padding:8px 10px 8px}
+.tab.tfr{padding:8px 10px 8px}
+.nbell{margin-left:auto;flex:none;position:relative;border:0;border-bottom:3px solid transparent;background:none;padding:8px 6px 8px;min-height:42px;display:inline-flex;align-items:center;color:var(--mut);cursor:pointer;padding:0}
+.nbell:hover,.nbell[aria-expanded=true]{color:var(--acc)}.nbell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.nbell b{position:absolute;top:3px;right:-3px;min-width:16px;height:16px;border-radius:999px;background:var(--acc);color:#fff;font:700 10.5px/16px "Noto Sans KR",sans-serif;padding:0 4px;border:1.5px solid var(--glass);box-sizing:content-box}
+.npanel{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;background:light-dark(#fff,#1b2030);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 48px rgba(20,25,40,.22);padding:8px}
+.npanel h3{font-size:15px;margin:6px 8px 8px;display:flex;justify-content:space-between;align-items:baseline}.npanel h3 small{font-size:12px;color:var(--mut);font-weight:500}
+.nitem{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;color:var(--ink);cursor:pointer;align-items:flex-start;font-size:14px;line-height:1.5}
+.nitem:hover{background:var(--soft)}.nitem.new{background:light-dark(#fff4f1,#2a2120)}
+.nitem i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-size:14px}
+.nitem div{flex:1;min-width:0;word-break:keep-all}.nitem q{display:block;color:var(--mut);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nitem q::before,.nitem q::after{content:''}
+.nitem time{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.npanel .nempty{text-align:center;color:var(--mut);font-size:14px;padding:26px 10px}
+@media(max-width:600px){.nbell{padding:8px 4px 7px}.nbell svg{width:19px;height:19px}}
 .tab.tfr svg{width:22px;height:22px}
 .tab.tfr[aria-selected=true]{color:var(--acc);border-bottom-color:transparent}
 .tab.tfr[aria-selected=true] svg{fill:none;stroke:var(--acc);stroke-width:2}
@@ -327,6 +342,7 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
   <button class="tab" role="tab" data-view="cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>캘린더</span></button>
   <button class="tab" role="tab" data-view="quotes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg><span>책갈피</span></button>
   <button class="tab" role="tab" data-view="stats" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="15.5" y="13" width="3" height="7"/></svg><span>통계</span></button>
+  <button type="button" class="nbell" id="nbell" aria-label="알림" title="알림" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button>
   <button class="tab tfr" role="tab" data-view="friends" aria-selected="false" aria-label="친구 서재" title="친구 서재"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3.3"/><path d="M2.5 20.5c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><path d="M13.5 3.5h6a1.8 1.8 0 0 1 1.8 1.8v3.4a1.8 1.8 0 0 1-1.8 1.8h-3.4l-2.4 2v-2a1.8 1.8 0 0 1-2-1.8V5.3a1.8 1.8 0 0 1 1.8-1.8Z"/></svg></button>
 </nav>
 
@@ -416,9 +432,9 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 .qsort{flex:none;width:auto}
 .qcard{break-inside:avoid;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:22px 22px 18px;margin:0 0 16px;border-left:5px solid}
 .qwrap{position:relative;break-inside:avoid;margin:0 0 16px}
-.qwrap .qcard{margin:0;padding-bottom:22px}
-.qwrap .qcard small{padding-right:40px}
-.bmb{position:absolute;right:12px;bottom:10px;width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--mut)}
+.qwrap .qcard{margin:0;padding-bottom:18px}.qwrap>.qcard:not(.fq) blockquote{padding-right:26px}
+.qwrap .qcard small{padding-right:0}
+.bmb{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--mut)}
 .bmb:hover{background:var(--soft)}
 .bmb svg,.bmonly svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .bmb[aria-pressed=true]{color:#d23f31}.bmb[aria-pressed=true] svg{fill:#d23f31;stroke:#d23f31}
@@ -828,7 +844,13 @@ function renderCal(){
 /* ---------- 문장 모음 ---------- */
 /* ---------- 친구 ---------- */
 let fQs='new',fQ='',fBm=false,fCal=new Date(),fClosed={};try{fClosed=JSON.parse(localStorage.getItem('rl_fparts')||'{}')||{}}catch(e){}
-let friends=[],fsel=null,fYear=String(new Date().getFullYear()),fAll=false,fLimit=24,fpopOpen=false;const fcache={};
+let friends=[],fsel=null,fYear=String(new Date().getFullYear()),fAll=false,fLimit=24,fpopOpen=false;const fcache={},ffresh={};
+const fStore=(()=>{try{return JSON.parse(localStorage.getItem('rl_fcache')||'{}')||{}}catch(e){return {}}})();
+function fSave(code,d){if(DEMO||!d||d.err)return;fStore[code]=d;try{localStorage.setItem('rl_fcache',JSON.stringify(fStore))}catch(e){try{localStorage.removeItem('rl_fcache')}catch(_){ }}}
+function fRefresh(f,quiet){if(ffresh[f.code]==='busy')return;ffresh[f.code]='busy';
+  fetchFriend(f).then(x=>{fcache[f.code]=x;ffresh[f.code]='ok';fSave(f.code,x);if(x.nick&&x.nick!==f.nick){f.nick=x.nick;saveSettings()}if(view==='friends'&&friends[fsel]===f)renderFriends()})
+   .catch(err=>{ffresh[f.code]='';if(!fcache[f.code]){fcache[f.code]={err:String(err)};if(view==='friends'&&friends[fsel]===f)renderFriends()}})}
+function prefetchFriends(){if(DEMO)return;friends.forEach((f,i)=>setTimeout(()=>{if(!ffresh[f.code])fRefresh(f,true)},300+i*400))}
 function rememberFriend(){try{friends[fsel]&&localStorage.setItem('rl_lastf',friends[fsel].code)}catch(e){}}
 const enc=o=>'RJ-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=c=>{try{c=c.trim().replace(/^RJ-/,'').replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(c))))}catch(e){return null}};
@@ -857,6 +879,36 @@ function ask(msg,ok){return new Promise(res=>{let d=document.getElementById('ask
   d.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(b)done(b.dataset.a==='1');else if(e.target===d)done(false)};d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();d.querySelector('.ok').focus()})}
 const codeU=c=>{const o=/^RJ-demo/.test(c)?{u:c}:dec(c);return o&&o.u||c};
 function newFollowers(){const mine=new Set(friends.map(f=>codeU(f.code)));return followers.filter(f=>!mine.has(codeU(f.code)))}
+function notes(){
+  const bt=id=>{const b=books.find(x=>x.id===id);return b?b.title:''};
+  const cs=comments.filter(c=>!c.me&&c.at).map(c=>{const [bid,qid]=String(c.on).split(':');const b=books.find(x=>x.id===bid);const q=qid&&b?(b.quotes||[]).find(x=>(x.id||'')===qid):null;
+    return {k:'c',at:c.at,id:c.id,bid,on:c.on,who:c.by||'친구',title:bt(bid),t:c.t,q:q?q.t:''}}).filter(n=>n.title);
+  const fs=newFollowers().map(f=>({k:'f',at:f.at||'',code:f.code,who:f.nick||'친구',short:f.short||''}));
+  return cs.concat(fs).sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,40)}
+const cRead=(()=>{try{return JSON.parse(localStorage.getItem('rl_cread')||'{}')||{}}catch(e){return {}}})();
+function markRead(bid){cRead[bid]=new Date().toISOString();try{localStorage.setItem('rl_cread',JSON.stringify(cRead))}catch(e){}}
+function cInfo(on,bid){const cs=comments.filter(c=>!c.me&&c.on===on);return {n:cs.length,nw:cs.some(c=>(c.at||'')>(cRead[bid]||''))}}
+function nSeen(){try{return localStorage.getItem('rl_nseen')||''}catch(e){return ''}}
+function updBell(){const b=$('#nbell');if(!b)return;const n=notes().filter(x=>x.at>nSeen()).length;b.innerHTML=b.innerHTML.replace(/<b>.*?<\/b>/,'')+(n?`<b>${n>9?'9+':n}</b>`:'');b.setAttribute('aria-label',n?`알림 ${n}개`:'알림')}
+function closeNotes(){const p=$('#npanel');if(p)p.remove();$('#nbell').setAttribute('aria-expanded','false')}
+function openNotes(){
+  const seen=nSeen(),L=notes(),btn=$('#nbell'),r=btn.getBoundingClientRect();
+  let p=$('#npanel');if(!p){p=document.createElement('div');p.id='npanel';p.className='npanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','알림');document.body.appendChild(p)}
+  p.innerHTML=`<h3>알림<small>최근 ${L.length}개</small></h3>`+(L.map(n=>n.k==='c'
+    ?`<button type="button" class="nitem${n.at>seen?' new':''}" data-nopen="${esc(n.bid)}" data-non="${esc(n.on)}"><i>💬</i><div><b>${esc(n.who)}</b>님이 〈${esc(n.title)}〉${n.q?'의 문장':''}에 한마디를 남겼어요<q>${esc(n.t)}</q><time>${esc(ago(n.at))}</time></div></button>`
+    :`<button type="button" class="nitem${n.at>seen?' new':''}" data-nfol="1"><i>👋</i><div><b>${esc(n.who)}</b>${n.short?' #'+esc(n.short):''}님이 나를 친구로 추가했어요<q>친구 목록에서 [추가]를 누르면 서로 친구가 돼요</q><time>${esc(ago(n.at))}</time></div></button>`).join('')||'<p class="nempty">아직 알림이 없어요.<br>친구가 한마디를 남기거나 나를 추가하면 여기에 보여요.</p>');
+  const w=Math.min(360,innerWidth-24);p.style.top=(r.bottom+6)+'px';p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.right-w))+'px';
+  btn.setAttribute('aria-expanded','true');try{localStorage.setItem('rl_nseen',new Date().toISOString())}catch(e){}updBell()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#nbell')){e.stopPropagation();$('#npanel')?closeNotes():openNotes();return}
+  const p=$('#npanel');if(!p)return;
+  const it=e.target.closest('[data-nopen]');if(it){const bid=it.dataset.nopen,on=it.dataset.non;closeNotes();openInfo(bid);setTimeout(()=>{const th=document.querySelector(`#ibox .thread[data-on="${CSS.escape(on)}"]`);if(th){th.classList.add('open');th.scrollIntoView({block:'center',behavior:'smooth'})}},120);return}
+  if(e.target.closest('[data-nfol]')){e.stopPropagation();closeNotes();document.querySelector('.tab[data-view=friends]').click();fpopOpen=true;renderFriends();setTimeout(()=>{const p=$('#fpop');if(p)p.scrollIntoView({block:'center',behavior:'smooth'})},50);return}
+  if(!e.target.closest('#npanel'))closeNotes()},true);
+addEventListener('resize',()=>{if($('#npanel'))openNotes()});
+let lastMeta=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||DEMO||!API_URL||!TOKEN||Date.now()-lastMeta<60000)return;lastMeta=Date.now();
+  try{const r=await apiGet({action:'list'});comments=Array.isArray(r.comments)?r.comments:comments;followers=Array.isArray(r.followers)?r.followers:followers;updBell();updFDot()}catch(e){}});
 function updFDot(){let seen='';try{seen=localStorage.getItem('rl_fseen')||''}catch(e){}const t=document.querySelector('.tab[data-view=friends]');if(t)t.classList.toggle('dot',newFollowers().some(f=>(f.at||'')>seen))}
 const ago=iso=>{const d=new Date(iso);if(isNaN(d))return '';const m=(Date.now()-d)/6e4;return m<1?'방금':m<60?Math.floor(m)+'분 전':m<1440?Math.floor(m/60)+'시간 전':m<10080?Math.floor(m/1440)+'일 전':fmt(d.toISOString().slice(0,10))};
 const cmCount=(list,on)=>list.filter(c=>c.on===on).length;
@@ -888,8 +940,9 @@ function renderFriends(){
     <div class="fpme">내 코드 <b data-mycode>${myShort?esc((getNick()||'나')+' #'+myShort):'…'}</b><button type="button" data-copycode>복사</button></div></div>`;
   if(!friends.length){v.innerHTML=`<div class="fzero"><h2>친구 서재</h2><p>친구의 코드 다섯 글자를 넣으면, 친구가 공개한 책장과 책갈피를 볼 수 있어요. 서로 코드를 추가하면 한마디도 주고받을 수 있어요.</p>${pop.replace('class="fpop hide"','class="fpop inline"').replace('class="fpop"','class="fpop inline"')}</div>`;ensureMyCode(false).catch(()=>{});return}
   const f=friends[fsel],d=fcache[f.code];
-  if(!d){v.innerHTML='<p class="empty">친구의 서재를 불러오는 중이에요…</p>';
-    fetchFriend(f).then(x=>{fcache[f.code]=x;if(x.nick&&x.nick!==f.nick){f.nick=x.nick;saveSettings()}renderFriends()}).catch(err=>{fcache[f.code]={err:String(err)};renderFriends()});return}
+  if(!d&&fStore[f.code]){fcache[f.code]=fStore[f.code];return renderFriends()}
+  if(!ffresh[f.code])fRefresh(f);
+  if(!d){v.innerHTML='<p class="empty">친구의 서재를 불러오는 중이에요…</p>';return}
   const nk=esc(d.nick||f.nick||'친구');let yearCtl='';
   let fline='';
   const head=t=>`<div class="fhead"><button type="button" class="fswitch" data-fpop aria-expanded="${fpopOpen}">${t}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>${pop}`;
@@ -930,7 +983,7 @@ function renderFQ(){
   const el=$('#fqlist');if(!el)return;const f=friends[fsel],d=f&&fcache[f.code];if(!d||!d.books)return;
   const cs=d.comments||[],q=fQ.trim().toLowerCase(),all=[];d.books.forEach(b=>(b.quotes||[]).forEach(x=>all.push({b,x})));
   const list=all.filter(o=>!fBm||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>qCmp(a,b,fQs));
-  el.innerHTML=list.map(o=>{const on=o.b.id+':'+o.x.id;return `<div class="qwrap"><div class="qcard fq" style="border-left-color:${color(o.b)}">${o.x.bm?'<svg class="bmi fbm" viewBox="0 0 24 24" aria-label="북마크"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg>':''}<blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}</small>${cbtn(cs,on)}${thread(cs,on,String(fsel),false)}</div></div>`}).join('')||`<p class="empty">${!all.length?'공개된 문장이 아직 없어요.':fBm&&!q?'북마크한 공개 문장이 아직 없어요.':'찾는 문장이 없어요.'}</p>`;
+  el.innerHTML=list.map(o=>{const on=o.b.id+':'+o.x.id;return `<div class="qwrap"><div class="qcard fq" style="border-left-color:${color(o.b)}">${o.x.bm?'<svg class="bmi fbm" viewBox="0 0 24 24" aria-label="북마크"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg>':''}<blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<div class="qfoot"><small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}</small>${cbtn(cs,on)}</div>${thread(cs,on,String(fsel),false)}</div></div>`}).join('')||`<p class="empty">${!all.length?'공개된 문장이 아직 없어요.':fBm&&!q?'북마크한 공개 문장이 아직 없어요.':'찾는 문장이 없어요.'}</p>`;
 }
 function openFriendBook(fi,bid){
   const f=friends[fi],d=f&&fcache[f.code];if(!d||!d.books)return;const b=d.books.find(x=>x.id===bid);if(!b)return;
@@ -955,7 +1008,7 @@ document.addEventListener('change',e=>{if(e.target.id==='qsort')renderQuotes();i
 function renderQuotes(){
   const q=$('#qq').value.trim().toLowerCase(),all=[];books.forEach(b=>(b.quotes||[]).forEach((x,i)=>all.push({b,x,i})));
   const list=all.filter(o=>!bmOnly||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>qCmp(a,b,$('#qsort').value));
-  $('#qlist').innerHTML=list.length?list.map(o=>`<div class="qwrap"><button class="qcard" data-id="${esc(o.b.id)}" style="border-left-color:${color(o.b)}"><blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}${o.x.pub?(o.x.npub?' · 문장·생각 공개':' · 문장 공개'):''}</small></button><button type="button" class="bmb" data-bm="${esc(o.b.id)}" data-bi="${o.i}" aria-pressed="${!!o.x.bm}" aria-label="${o.x.bm?'북마크 빼기':'북마크하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>`).join(''):`<p class="empty">${bmOnly&&all.length?'북마크한 문장이 아직 없어요. 문장 카드 오른쪽 아래 책갈피를 눌러 보세요.':all.length?'찾는 문장이 없어요.':'책을 기록할 때 좋았던 페이지와 문장을 남기면 여기에 모여요.'}</p>`;
+  $('#qlist').innerHTML=list.length?list.map(o=>`<div class="qwrap"><button class="qcard" data-id="${esc(o.b.id)}" style="border-left-color:${color(o.b)}"><blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<div class="qfoot"><small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}${o.x.pub?(o.x.npub?' · 문장·생각 공개':' · 문장 공개'):''}</small>${(()=>{const ci=cInfo(o.b.id+':'+(o.x.id||''),o.b.id);return ci.n?`<span class="qcm${ci.nw?' nw':''}">${ci.nw?'<i>N</i>':''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>한마디 ${ci.n}</span>`:''})()}</div></button><button type="button" class="bmb" data-bm="${esc(o.b.id)}" data-bi="${o.i}" aria-pressed="${!!o.x.bm}" aria-label="${o.x.bm?'북마크 빼기':'북마크하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>`).join(''):`<p class="empty">${bmOnly&&all.length?'북마크한 문장이 아직 없어요. 문장 카드 오른쪽 아래 책갈피를 눌러 보세요.':all.length?'찾는 문장이 없어요.':'책을 기록할 때 좋았던 페이지와 문장을 남기면 여기에 모여요.'}</p>`;
 }
 
 /* ---------- 통계 ---------- */
@@ -1059,7 +1112,7 @@ function openEdit(id){
 let ilist=[],iid=null;
 function openInfo(id,list){
   const b=books.find(x=>x.id===id);if(!b)return;
-  iid=id;if(list)ilist=list;if(!ilist.includes(id))ilist=books.map(x=>x.id);
+  iid=id;markRead(id);if(view==='quotes')setTimeout(renderQuotes,0);if(list)ilist=list;if(!ilist.includes(id))ilist=books.map(x=>x.id);
   const qs=b.quotes||[];
   const facts=[b.pages?b.pages+'쪽 · 두께 약 '+(mm(b)/10).toFixed(1)+'cm':'',b.start?'시작 '+fmt(b.start):'',b.end&&b.status==='read'?'완독 '+fmt(b.end):''].filter(Boolean);
   $('#ibox').innerHTML=`<div class="ibar"><button type="button" class="iedit" data-iedit aria-label="기록 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="iclose" data-iclose aria-label="닫기">×</button></div>
@@ -1311,7 +1364,7 @@ function showLock(msg){
       if(!okApi(u)){showU(true);$('#lockM').textContent=u?'시트 주소가 맞지 않아요. …/exec로 끝나는 웹 앱 주소를 넣어 주세요':'내 시트 주소를 넣어 주세요';$('#lockU').focus();return}
       if(!v){$('#lockP').focus();return}if($('#lockB').disabled)return;
       const prevApi=API_URL;API_URL=u;
-      if(prevApi&&prevApi!==u){try{['readlog-books','rl_mycode','rl_short','rl_lastf','rl_draft'].forEach(k=>localStorage.removeItem(k))}catch(_){ }books=[];friends=[]}
+      if(prevApi&&prevApi!==u){try{['readlog-books','rl_mycode','rl_short','rl_lastf','rl_draft','rl_fcache'].forEach(k=>localStorage.removeItem(k))}catch(_){ }books=[];friends=[]}
       TOKEN=v;$('#lockM').textContent='';$('#lockB').disabled=true;$('#lockB').textContent='여는 중…';
       try{await apiGet({action:'list'});try{localStorage.setItem('rl_api',u);localStorage.setItem('rl_token',v);const n=$('#lockN').value.trim();if(n){localStorage.setItem('rl_nick',n);saveSettings()}}catch(_){ }plotOff=false;l.remove();document.body.style.overflow='';setShelfTitle();init()}
       catch(err){TOKEN='';$('#lockB').disabled=false;$('#lockB').textContent='열기';const net=!/token|locked/.test(String(err))&&!/github\.io$/.test(location.hostname);
@@ -1332,7 +1385,7 @@ async function init(){
   if(books.length){mode='ready';renderAll()}
   try{const r=await apiGet({action:'list'});books=r.books||[];cache();
     if(r.settings&&Array.isArray(r.settings.friends))friends=r.settings.friends;
-    comments=Array.isArray(r.comments)?r.comments:[];followers=Array.isArray(r.followers)?r.followers:[];updFDot();
+    comments=Array.isArray(r.comments)?r.comments:[];followers=Array.isArray(r.followers)?r.followers:[];updFDot();updBell();setTimeout(prefetchFriends,1500);
     if(!DEMO&&r.settings&&typeof r.settings.nick==='string'){try{r.settings.nick?localStorage.setItem('rl_nick',r.settings.nick):localStorage.removeItem('rl_nick')}catch(_){ }setShelfTitle()}mode='ready';setNote('');renderAll();
     setTimeout(async()=>{for(const b of books.filter(x=>!x.plot).slice(0,15)){if(plotOff)break;await ensurePlot(b);await new Promise(r=>setTimeout(r,4000))}},8000);
     (async()=>{for(const b of books.filter(x=>x.dv!==2||!x.desc||/(\.\.\.|…)\s*$/.test(x.desc)||badGenre(x.genre)).slice(0,30)){await enrich(b)}})()}
@@ -1359,7 +1412,7 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     await init();toast((r.count||ok.length)+'권을 불러왔어요')}catch(err){toast('불러오지 못했어요. 잠시 뒤에 다시 해 주세요')}};
 $('#apiCopy').onclick=async()=>{try{await navigator.clipboard.writeText(API_URL);toast('시트 주소를 복사했어요. 다른 기기에서 열 때 붙여 넣으면 돼요')}catch(e){}};
 $('#outB').onclick=async()=>{$('#setD').close();if(!await ask('이 기기에서 나갈까요?\n기록은 구글 시트에 그대로 남고, 다음에 비밀번호를 다시 입력하면 돼요.','나가기'))return;
-  try{['rl_token','readlog-books','rl_draft'].forEach(k=>localStorage.removeItem(k))}catch(_){ }TOKEN='';books=[];renderAll();showLock()};
+  try{['rl_token','readlog-books','rl_draft','rl_fcache'].forEach(k=>localStorage.removeItem(k))}catch(_){ }TOKEN='';books=[];renderAll();showLock()};
 (()=>{const el=$('#yrs');let acc=0,ty=null;
   el.addEventListener('wheel',e=>{if(yrList.length<2)return;e.preventDefault();acc+=e.deltaY;if(Math.abs(acc)>=40){stepYear(acc>0?1:-1);acc=0}},{passive:false});
   el.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
@@ -1385,7 +1438,7 @@ async function codeToFriend(c){
 async function addFriend(raw){
   const f=await codeToFriend(raw);
   if(friends.some(x=>x.code===f.code))throw new Error('dup');
-  const d=await fetchFriend(f);f.nick=d.nick||f.nick||'친구';fcache[f.code]=d;friends.push(f);saveSettings();notifyFollow(f).catch(()=>{});return f}
+  const d=await fetchFriend(f);f.nick=d.nick||f.nick||'친구';fcache[f.code]=d;ffresh[f.code]='ok';fSave(f.code,d);friends.push(f);saveSettings();notifyFollow(f).catch(()=>{});return f}
 async function notifyFollow(f){if(DEMO||/^RJ-demo/.test(f.code))return;const o=dec(f.code);if(!o||!o.u)return;const from=await myShareCode();
   await fetch(o.u,{method:'POST',body:JSON.stringify({action:'follow',s:o.k,from,nick:getNick()||'친구',short:myShort||''})})}
 const friendErr=e=>/dup/.test(e)?'이미 추가한 친구예요':/nocode|badcode/.test(e)?'없는 코드예요. 다섯 글자를 다시 확인해 주세요':/share/.test(e)?'더 이상 쓸 수 없는 코드예요. 친구에게 새 코드를 받아 주세요':/token|unknown/.test(e)?'친구의 시트가 예전 버전이라 연결할 수 없어요. 친구에게 Code.gs를 새 버전으로 배포해 달라고 해 주세요':/busy|toomany/.test(e)?'잠시 뒤에 다시 해 주세요':'친구의 서재에 연결하지 못했어요 ('+String(e).replace(/^Error:\s*/,'').slice(0,40)+')';

@@ -30,7 +30,7 @@ function out_(o) {
 function doGet(e) {
   const p = e.parameter || {};
   if (p.action === 'who') { try { return out_(who_(p.code || p.c)); } catch (err) { return out_({ error: String(err) }); } }   // 짧은 친구 코드 → 친구 주소   // 주의: 'c'는 구글이 예약한 주소 이름이라 쓰면 오류 페이지가 떠요. 'code'로 받아요
-  if (p.action === 'public') { try { return out_(public_(p.s)); } catch (err) { return out_({ error: String(err) }); } }   // 친구용: 공유 코드로 공개한 것만
+  if (p.action === 'public') { try { return out_(publicCached_(p.s)); } catch (err) { return out_({ error: String(err) }); } }   // 친구용: 공유 코드로 공개한 것만
   const a = auth_(p.token); if (a) return out_({ error: a });
   try {
     if (p.action === 'search') return out_(search_(p.q || '', p.t || ''));
@@ -49,6 +49,7 @@ function doPost(e) {
   const a = auth_(d.token); if (a) return out_({ error: a });
   if (d.action === 'plot') return out_(plot_(d));
   if (d.action === 'share') return out_({ key: shareKey_(!!d.rotate) });
+  pubClear_();
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -447,6 +448,17 @@ function shareKey_(rotate) {
   if (!k || rotate) { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); PROPS_.setProperty('SHARE', k); }
   return k;
 }
+// 친구용 공개 서재는 5분 동안 캐시해서 빨리 보내요. 내가 기록을 바꾸면 바로 지워요.
+function publicCached_(s) {
+  const k = PROPS_.getProperty('SHARE');
+  if (!k || !s || s !== k) return { error: 'share' };
+  const c = CacheService.getScriptCache(), hit = c.get('pub');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const r = public_(s), t = JSON.stringify(r);
+  if (t.length < 95000) c.put('pub', t, 300);
+  return r;
+}
+function pubClear_() { try { CacheService.getScriptCache().remove('pub'); } catch (e) {} }
 function public_(s) {
   const k = PROPS_.getProperty('SHARE');
   if (!k || !s || s !== k) return { error: 'share' };
@@ -484,7 +496,7 @@ function friendComment_(d) {
   if (n >= 60) return { error: 'toomany' };
   cache.put(ck, String(n + 1), 3600);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
-  try { return { ok: true, comment: addComment_(d.on, d.nick, d.from, d.t, false) }; } finally { lock.releaseLock(); }
+  try { pubClear_(); return { ok: true, comment: addComment_(d.on, d.nick, d.from, d.t, false) }; } finally { lock.releaseLock(); }
 }
 
 /* ---------- 나를 추가한 사람 ----------
