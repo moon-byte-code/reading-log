@@ -95,8 +95,12 @@ button,label.btn{cursor:pointer}
 .setbtn.dark{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700;text-align:center;flex:none}
 .setbtn.warn{color:#b3261e}
 .nickb{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.yrs{display:flex;align-items:center;gap:2px;user-select:none;touch-action:none}
-.ylab{min-width:4.6em;text-align:right;font:700 16px/1 "Noto Serif KR",serif;color:var(--ink);padding:6px 4px;cursor:ns-resize;font-variant-numeric:tabular-nums}
+.yrs{display:flex;align-items:center;gap:8px;user-select:none}
+.ywrap{display:flex;align-items:center;gap:2px;touch-action:none}
+.ywrap.off .ylab{color:var(--mut);font-weight:500;cursor:pointer}
+.yall{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font-size:14px;color:var(--mut);cursor:pointer;min-height:32px}
+.yall[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.ylab{min-width:3.6em;text-align:right;font:700 16px/1 "Noto Serif KR",serif;color:var(--ink);padding:6px 4px;cursor:ns-resize;font-variant-numeric:tabular-nums}
 .ystep{display:flex;flex-direction:column}
 .ystep button{width:32px;height:22px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:6px;padding:0}
 .ystep button:hover:not(:disabled){background:var(--soft);color:var(--ink)}
@@ -491,8 +495,8 @@ const NOVEL=['한국소설','영미소설','일본소설','중국소설','프랑
 const GENRES=['에세이','인문학','사회과학','과학','역사','예술/대중문화','종교/역학','경제경영','자기계발','건강/취미','여행','요리/살림','외국어','컴퓨터/모바일','만화/라이트노벨','장르소설','청소년','어린이','유아','좋은부모','수험서/자격증','대학교재','기타'];
 const MIL=[['각설탕',1.5],['지우개',2.5],['커피잔 높이',8],['스마트폰',15],['연필 한 자루',18],['A4 용지 세로',29.7],['노트북 화면',35],['고양이 몸길이',46],['우산',60],['책상 높이',75],['기타',100],['피아노 높이',120],['초등학생 키',130],['어른 키',165],['냉장고',180],['방문 높이',200],['농구 골대',305],['기린',550],['2층 건물',600],['고래',1000]];
 let yrList=['all'];
-function stepYear(d){const i=yrList.indexOf(shelfYear),j=Math.max(0,Math.min(yrList.length-1,i+d));if(j!==i){shelfYear=yrList[j];renderTower()}}
-let books=[],mode='wait',view='shelf',filter='all',cal=new Date(),calSel=null,year=new Date().getFullYear(),editing=null,rating=0,shelfYear='all';
+function stepYear(d){if(shelfYear==='all'){shelfYear=lastYear;renderTower();return}const i=yrList.indexOf(shelfYear),j=Math.max(0,Math.min(yrList.length-1,i+d));if(j!==i){shelfYear=lastYear=yrList[j];renderTower()}}
+let books=[],mode='wait',view='shelf',filter='all',cal=new Date(),calSel=null,year=new Date().getFullYear(),editing=null,rating=0,shelfYear=String(new Date().getFullYear()),lastYear=String(new Date().getFullYear());
 cal.setDate(1);
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const color=b=>COLORS[hash(b.id||b.title)%COLORS.length];
@@ -532,9 +536,10 @@ function renderTower(){
   if(mode==='wait')return;
   const all=books.filter(b=>b.status==='read'),yOf=b=>(b.end||b.start||'').slice(0,4);
   const yl=[...new Set(all.map(yOf).filter(Boolean))].sort().reverse();
-  if(shelfYear!=='all'&&!yl.includes(shelfYear))shelfYear='all';
-  yrList=['all',...yl];const yi=yrList.indexOf(shelfYear);
-  $('#yrs').innerHTML=yl.length>0?`<span class="ylab" aria-live="polite">${shelfYear==='all'?'전체':shelfYear+'년'}</span><span class="ystep"><button type="button" data-ystep="-1" aria-label="이전 (위로)"${yi<=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-ystep="1" aria-label="다음 (아래로)"${yi>=yrList.length-1?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span>`:'';
+
+  const thisY=String(new Date().getFullYear());yrList=[...new Set([thisY,...yl,lastYear])].sort().reverse();
+  const isAll=shelfYear==='all',showY=isAll?lastYear:shelfYear,yi=yrList.indexOf(showY);
+  $('#yrs').innerHTML=`<button type="button" class="yall" data-yall aria-pressed="${isAll}">전체</button><span class="ywrap${isAll?' off':''}"><span class="ylab" aria-live="polite">${showY}년</span><span class="ystep"><button type="button" data-ystep="-1" aria-label="최근 해로"${!isAll&&yi<=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-ystep="1" aria-label="지난 해로"${!isAll&&yi>=yrList.length-1?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span></span>`;
   const rb=all.filter(b=>shelfYear==='all'||yOf(b)===shelfYear).sort((a,b)=>(a.end||a.start||'').localeCompare(b.end||b.start||'')||(a.createdAt||0)-(b.createdAt||0));
   const cm=rb.reduce((s,b)=>s+mm(b),0)/10;
   $('#wall').innerHTML=rb.length?rb.map(spineHTML).join(''):`<p class="sempty">다 읽은 책이 여기에 꽂혀요.</p>`;
@@ -788,6 +793,8 @@ document.addEventListener('click',e=>{
       save(nb).catch(()=>toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요'));renderQuotes()}return}
   if(t.closest('#bmOnly')){bmOnly=!bmOnly;$('#bmOnly').setAttribute('aria-pressed',bmOnly);renderQuotes();return}
   const ys=t.closest('[data-ystep]');if(ys){stepYear(+ys.dataset.ystep);return}
+  if(t.closest('[data-yall]')){shelfYear=shelfYear==='all'?lastYear:'all';renderTower();return}
+  if(t.closest('.ywrap.off')){shelfYear=lastYear;renderTower();return}
   const card=t.closest('[data-id]');if(card){const box=card.parentElement.closest('#wall,#shelf');openInfo(card.dataset.id,box?[...box.querySelectorAll('[data-id]')].map(x=>x.dataset.id):null);return}
 });
 $('#addBtn').onclick=()=>openEdit(null);
