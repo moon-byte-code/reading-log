@@ -30,11 +30,13 @@ function out_(o) {
 function doGet(e) {
   const p = e.parameter || {};
   if (p.action === 'who') { try { return out_(who_(p.code || p.c)); } catch (err) { return out_({ error: String(err) }); } }   // 짧은 친구 코드 → 친구 주소   // 주의: 'c'는 구글이 예약한 주소 이름이라 쓰면 오류 페이지가 떠요. 'code'로 받아요
+  if (p.action === 'pphoto') { try { return out_(publicPhoto_(p.s, p.id)); } catch (err) { return out_({ error: String(err) }); } }   // 친구용: 공개한 문장의 필사 사진
   if (p.action === 'public') { try { return out_(publicCached_(p.s)); } catch (err) { return out_({ error: String(err) }); } }   // 친구용: 공유 코드로 공개한 것만
   const a = auth_(p.token); if (a) return out_({ error: a });
   try {
     if (p.action === 'search') return out_(search_(p.q || '', p.t || ''));
     if (p.action === 'debug') return out_(debug_(p.id || ''));
+    if (p.action === 'photo') return out_(photoGet_(p.id || ''));
     if (p.action === 'plot') return out_(plotTest_(p));
     return out_(list_());
   } catch (err) { return out_({ error: String(err) }); }
@@ -49,13 +51,16 @@ function doPost(e) {
   const a = auth_(d.token); if (a) return out_({ error: a });
   if (d.action === 'plot') return out_(plot_(d));
   if (d.action === 'share') return out_({ key: shareKey_(!!d.rotate) });
+  if (d.action === 'photoPut') { try { return out_(photoPut_(d.id, d.data)); } catch (err) { return out_({ error: String(err) }); } }
+  if (d.action === 'photoDel') { try { photoDel_(d.id); return out_({ ok: true }); } catch (err) { return out_({ error: String(err) }); } }
+  if (d.action === 'ocr') { try { return out_(ocr_(d.data)); } catch (err) { return out_({ error: String(err) }); } }
   pubClear_();
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     if (d.action === 'save' && d.book && d.book.id) { put_(String(d.book.id), d.book); return out_({ ok: true }); }
     if (d.action === 'delete' && d.id) { del_(String(d.id)); return out_({ ok: true }); }
-    if (d.action === 'comment') { return out_({ ok: true, comment: addComment_(d.on, (list_().settings || {}).nick || '나', '', d.t, true) }); }   // 내 기록에 내가 다는 답글
+    if (d.action === 'comment') { return out_({ ok: true, comment: addComment_(d.on, (list_().settings || {}).nick || '나', '', d.t, true, d.re) }); }   // 내 기록에 내가 다는 답글
     if (d.action === 'delcomment' && d.id) { if (String(d.id).indexOf('__c_') === 0) del_(String(d.id)); return out_({ ok: true }); }
     if (d.action === 'delfollower' && d.code) { const r = row_('__followers'), L = r ? JSON.parse(sheet_().getRange(r, 2).getValue()) : []; put_('__followers', L.filter(function (f) { return f.code !== d.code; })); return out_({ ok: true }); }
     if (d.action === 'settings' && d.settings) { put_('__settings', d.settings); return out_({ ok: true }); }
@@ -76,7 +81,7 @@ function list_() {
     if (String(v[i][0]).indexOf('__c_') === 0) { o.id = String(v[i][0]); comments.push(o); continue; }
     if (String(v[i][0]).indexOf('__') !== 0 && o) books.push(o);
   }
-  return { books: books, settings: settings, comments: comments, followers: followers };
+  return { books: books, settings: settings, comments: comments, followers: followers, ai: !!GEMINI_KEY };
 }
 function row_(id) {
   const sh = sheet_(), n = sh.getLastRow();
@@ -459,6 +464,8 @@ function publicCached_(s) {
   return r;
 }
 function pubClear_() { try { CacheService.getScriptCache().remove('pub'); } catch (e) {} }
+// 한마디를 쓴 사람의 코드를 알아볼 수 없게 줄인 표식: 본인만 자기 한마디인지 알아봐요 (답글 알림용)
+function fh_(code) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(code), Utilities.Charset.UTF_8)).slice(0, 12); }
 function public_(s) {
   const k = PROPS_.getProperty('SHARE');
   if (!k || !s || s !== k) return { error: 'share' };
@@ -467,23 +474,24 @@ function public_(s) {
     const o = { id: b.id, title: b.title, author: b.author || '', publisher: b.publisher || '', cover: b.cover || '', spine: b.spine || '',
       status: b.status, start: b.start || null, end: b.end || null, rating: b.rating || 0, pages: b.pages || null, genre: b.genre || '', bh: b.bh || null, thick: b.thick || null };
     if (b.olPub && b.oneLine) o.oneLine = b.oneLine;
-    o.quotes = (b.quotes || []).map(function (q, i) { return { q: q, i: i }; }).filter(function (o2) { return o2.q && o2.q.pub && o2.q.t; }).map(function (o2) {
-      const q = o2.q, x = { id: q.id || ('i' + o2.i), p: q.p || '', t: q.t, d: q.d || '' }; if (q.npub && q.n) x.n = q.n; if (q.bm) x.bm = true; return x;
+    o.quotes = (b.quotes || []).map(function (q, i) { return { q: q, i: i }; }).filter(function (o2) { return o2.q && o2.q.pub && (o2.q.t || o2.q.ph); }).map(function (o2) {
+      const q = o2.q, x = { id: q.id || ('i' + o2.i), p: q.p || '', t: q.t, d: q.d || '' }; if (q.npub && q.n) x.n = q.n; if (q.bm) x.bm = true; if (q.ph) { x.ph = q.ph; if (q.ocr) x.ocr = q.ocr; } return x;
     });
     return o;
   });
   const ids = {}; books.forEach(function (b) { ids[b.id] = 1; });
-  const comments = all.comments.filter(function (c) { return ids[String(c.on).split(':')[0]]; }).map(function (c) { return { id: c.id, on: c.on, by: c.by, me: !!c.me, t: c.t, at: c.at }; });
+  const comments = all.comments.filter(function (c) { return ids[String(c.on).split(':')[0]]; }).map(function (c) { return { id: c.id, on: c.on, by: c.by, me: !!c.me, t: c.t, at: c.at, re: c.re || '', fh: c.from ? fh_(c.from) : '' }; });
   return { nick: st.nick || '', books: books, comments: comments };
 }
 
 /* ---------- 댓글 ----------
    on = '책id' 또는 '책id:문장id'. 친구 댓글은 서로 공유 코드를 추가한 친구만 달 수 있어요. */
-function addComment_(on, by, from, t, me) {
+function addComment_(on, by, from, t, me, re) {
   t = String(t || '').trim().slice(0, 500); on = String(on || '').slice(0, 80);
   if (!t || !on) throw new Error('empty');
   const c = { on: on, by: String(by || '친구').slice(0, 20), from: from || '', t: t, at: new Date().toISOString() };
   if (me) c.me = true;
+  if (re && /^__c_\w{1,40}$/.test(String(re))) c.re = String(re);   // 답글이면 어느 한마디에 단 건지
   const id = '__c_' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   put_(id, c); c.id = id; delete c.from; return c;
 }
@@ -496,7 +504,67 @@ function friendComment_(d) {
   if (n >= 60) return { error: 'toomany' };
   cache.put(ck, String(n + 1), 3600);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
-  try { pubClear_(); return { ok: true, comment: addComment_(d.on, d.nick, d.from, d.t, false) }; } finally { lock.releaseLock(); }
+  try { pubClear_(); return { ok: true, comment: addComment_(d.on, d.nick, d.from, d.t, false, d.re) }; } finally { lock.releaseLock(); }
+}
+
+/* ---------- 필사 사진 ----------
+   사진은 이 시트의 'photos' 탭에 저장해요(새 권한이 필요 없어요). 한 장을 4만 글자씩 여러 칸에 나눠 담아요. */
+const PHOTO_SHEET = 'photos', PH_CHUNK_ = 40000;
+function photoSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(PHOTO_SHEET);
+  if (!sh) { sh = ss.insertSheet(PHOTO_SHEET); sh.appendRow(['id', 'updated', 'parts']); }
+  return sh;
+}
+function photoRow_(sh, id) {
+  const n = sh.getLastRow(); if (n < 2) return 0;
+  const ids = sh.getRange(2, 1, n - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
+  return 0;
+}
+function photoPut_(id, data) {
+  id = String(id || ''); data = String(data || '');
+  if (!/^[\w-]{4,40}$/.test(id) || !/^[A-Za-z0-9+/=]+$/.test(data)) return { error: 'bad' };
+  if (data.length > 1200000) return { error: 'big' };
+  const parts = []; for (let i = 0; i < data.length; i += PH_CHUNK_) parts.push(data.slice(i, i + PH_CHUNK_));
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = photoSheet_(); let r = photoRow_(sh, id);
+    if (r) sh.getRange(r, 1, 1, sh.getLastColumn()).clearContent(); else r = sh.getLastRow() + 1;
+    sh.getRange(r, 1, 1, 3 + parts.length).setValues([[id, new Date(), parts.length].concat(parts)]);
+    return { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+}
+function photoGet_(id) {
+  const sh = photoSheet_(), r = photoRow_(sh, String(id || '')); if (!r) return { error: 'nophoto' };
+  const n = +sh.getRange(r, 3).getValue() || 0; if (!n) return { error: 'nophoto' };
+  return { id: id, data: sh.getRange(r, 4, 1, n).getValues()[0].join('') };
+}
+function photoDel_(id) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = photoSheet_(), r = photoRow_(sh, String(id || '')); if (r) sh.deleteRow(r); } finally { lock.releaseLock(); }
+}
+function publicPhoto_(s, id) {
+  const k = PROPS_.getProperty('SHARE'); if (!k || !s || s !== k) return { error: 'share' };
+  id = String(id || '');
+  const ok = list_().books.some(function (b) { return (b.quotes || []).some(function (q) { return q && q.pub && q.ph === id; }); });
+  if (!ok) return { error: 'nophoto' };   // 공개한 문장에 붙은 사진만
+  return photoGet_(id);
+}
+// 사진 속 글자 읽기 (Gemini 키가 있을 때만)
+function ocr_(data) {
+  if (!GEMINI_KEY) return { error: 'nokey' };
+  data = String(data || ''); if (!data) return { error: 'bad' };
+  const prompt = '이 사진은 책 문장을 손으로 옮겨 쓴 필사 노트이거나 책 페이지예요. 사진 속 글자를 보이는 그대로 한국어로 옮겨 적어 주세요. 줄바꿈은 문장이 이어지면 붙여 쓰고, 설명이나 따옴표 없이 글자만 답하세요. 글자를 읽을 수 없으면 UNKNOWN 이라고만 답하세요.';
+  for (let i = 0; i < MODELS_.length; i++) {
+    const body = { contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: data } }, { text: prompt }] }], generationConfig: { temperature: 0 } };
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS_[i] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': GEMINI_KEY }, payload: JSON.stringify(body) });
+    if (res.getResponseCode() !== 200) continue;
+    let t = ''; try { t = JSON.parse(res.getContentText()).candidates[0].content.parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim(); } catch (e) {}
+    if (t && !/^UNKNOWN$/i.test(t)) return { text: t.slice(0, 3000) };
+    if (/^UNKNOWN$/i.test(t)) return { text: '' };
+  }
+  return { error: 'ocr' };
 }
 
 /* ---------- 나를 추가한 사람 ----------
