@@ -412,6 +412,8 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 
 <style>
 .qgrid{columns:2 320px;column-gap:16px}
+.qgrid>.empty,.fgrid>.empty{column-span:all;grid-column:1/-1;width:100%;box-sizing:border-box;text-align:center}
+.qsort{flex:none;width:auto}
 .qcard{break-inside:avoid;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:22px 22px 18px;margin:0 0 16px;border-left:5px solid}
 .qwrap{position:relative;break-inside:avoid;margin:0 0 16px}
 .qwrap .qcard{margin:0;padding-bottom:22px}
@@ -428,7 +430,7 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 .qcard small{display:block;margin-top:12px;color:var(--mut);font-size:14px}
 </style>
 <section id="v-quotes" class="sec hide">
-  <div class="bar"><input class="search" id="qq" type="search" placeholder="책갈피 찾기" aria-label="책갈피 찾기"><button type="button" class="bmonly" id="bmOnly" aria-pressed="false" aria-label="북마크한 문장만 보기" title="북마크한 문장만 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>
+  <div class="bar"><input class="search" id="qq" type="search" placeholder="책갈피 찾기" aria-label="책갈피 찾기"><select class="sel qsort" id="qsort" aria-label="책갈피 순서"><option value="new">최근 기록순</option><option value="old">오래된 기록순</option></select><button type="button" class="bmonly" id="bmOnly" aria-pressed="false" aria-label="북마크한 문장만 보기" title="북마크한 문장만 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>
   <div class="qgrid" id="qlist"></div>
 </section>
 
@@ -825,7 +827,7 @@ function renderCal(){
 
 /* ---------- 문장 모음 ---------- */
 /* ---------- 친구 ---------- */
-let fQ='',fBm=false,fCal=new Date(),fClosed={};try{fClosed=JSON.parse(localStorage.getItem('rl_fparts')||'{}')||{}}catch(e){}
+let fQs='new',fQ='',fBm=false,fCal=new Date(),fClosed={};try{fClosed=JSON.parse(localStorage.getItem('rl_fparts')||'{}')||{}}catch(e){}
 let friends=[],fsel=null,fYear=String(new Date().getFullYear()),fAll=false,fLimit=24,fpopOpen=false;const fcache={};
 function rememberFriend(){try{friends[fsel]&&localStorage.setItem('rl_lastf',friends[fsel].code)}catch(e){}}
 const enc=o=>'RJ-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -905,7 +907,7 @@ function renderFriends(){
   const part=(k,title,extra,body)=>`<div class="fpart"><div class="fph"><button type="button" class="fpt" data-fpart="${k}" aria-expanded="${!fClosed[k]}">${ic[k]}${title}${tri}</button>${!fClosed[k]?extra:''}</div><div class="fpb${fClosed[k]?' hide':''}">${body}</div></div>`;
   const shelfBody=`<p class="fline">${fline}</p><div class="fgrid">${list.map(b=>{const n=cs.filter(c=>c.on.split(':')[0]===b.id).length,q=(b.quotes||[]).length;return `<button type="button" class="card fcard" data-fbook="${esc(b.id)}">${cover(b)}<div><span class="t">${esc(b.title)}${b.status==='reading'&&mineReading.has(ntitle(b.title))?'<span class="tg">같이 읽는 중</span>':''}</span><small>${esc([b.author,b.publisher].filter(Boolean).join(' · '))}</small><div class="meta"><span class="badge s-${esc(b.status)}">${ST[b.status]||''}</span>${stars(b.rating)}</div>${b.oneLine?`<p>${esc(b.oneLine)}</p>`:''}<small>${[b.end?fmt(b.end)+' 완독':b.start?fmt(b.start)+' 시작':'',q?'문장 '+q+'개':'',n?'한마디 '+n+'개':''].filter(Boolean).join(' · ')}</small></div></button>`}).join('')||`<p class="empty">${fAll?'공개된 책이 없어요.':fYear+'년에 읽은 책이 없어요.'}</p>`}</div>
    ${all.length>list.length?`<button type="button" class="fmore" data-fmore>${all.length-list.length}권 더 보기</button>`:''}`;
-  const qBody=`<div class="bar"><input class="search" id="fqq" type="search" placeholder="책갈피 찾기" aria-label="${nk}의 책갈피 찾기" value="${esc(fQ)}"><button type="button" class="bmonly" id="fbmOnly" aria-pressed="${fBm}" aria-label="북마크한 문장만 보기" title="북마크한 문장만 보기">${ic.quotes}</button></div><div class="qgrid" id="fqlist"></div>`;
+  const qBody=`<div class="bar"><input class="search" id="fqq" type="search" placeholder="책갈피 찾기" aria-label="${nk}의 책갈피 찾기" value="${esc(fQ)}"><select class="sel qsort" id="fqsort" aria-label="책갈피 순서"><option value="new">최근 기록순</option><option value="old"${fQs==="old"?" selected":""}>오래된 기록순</option></select><button type="button" class="bmonly" id="fbmOnly" aria-pressed="${fBm}" aria-label="북마크한 문장만 보기" title="북마크한 문장만 보기">${ic.quotes}</button></div><div class="qgrid" id="fqlist"></div>`;
   v.innerHTML=`${head(nk+'의 책장')}
    ${tog.length?`<div class="together">같이 읽는 중 · ${tog.map(b=>'<b>'+esc(b.title)+'</b>').join(', ')}</div>`:''}
    ${part('shelf',nk+'의 서재',`<div class="yrs fyrs">${yearCtl}</div>`,shelfBody)}
@@ -927,7 +929,7 @@ function fCalHTML(fb){
 function renderFQ(){
   const el=$('#fqlist');if(!el)return;const f=friends[fsel],d=f&&fcache[f.code];if(!d||!d.books)return;
   const cs=d.comments||[],q=fQ.trim().toLowerCase(),all=[];d.books.forEach(b=>(b.quotes||[]).forEach(x=>all.push({b,x})));
-  const list=all.filter(o=>!fBm||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||''));
+  const list=all.filter(o=>!fBm||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>qCmp(a,b,fQs));
   el.innerHTML=list.map(o=>{const on=o.b.id+':'+o.x.id;return `<div class="qwrap"><div class="qcard fq" style="border-left-color:${color(o.b)}">${o.x.bm?'<svg class="bmi fbm" viewBox="0 0 24 24" aria-label="북마크"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg>':''}<blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}</small>${cbtn(cs,on)}${thread(cs,on,String(fsel),false)}</div></div>`}).join('')||`<p class="empty">${!all.length?'공개된 문장이 아직 없어요.':fBm&&!q?'북마크한 공개 문장이 아직 없어요.':'찾는 문장이 없어요.'}</p>`;
 }
 function openFriendBook(fi,bid){
@@ -948,9 +950,11 @@ function openFriendBook(fi,bid){
 let ffb=null,fStep=()=>{};
 let bmOnly=false;
 document.addEventListener('input',e=>{if(e.target.id==='fqq'){fQ=e.target.value;renderFQ()}});
+function qCmp(a,b,m){const k=o=>(o.x.d||o.b.end||o.b.start||'')+String(o.b.createdAt||'').padStart(14,'0')+String(o.i??0).padStart(4,'0');return m==='old'?k(a).localeCompare(k(b)):k(b).localeCompare(k(a))}
+document.addEventListener('change',e=>{if(e.target.id==='qsort')renderQuotes();if(e.target.id==='fqsort'){fQs=e.target.value;renderFQ()}});
 function renderQuotes(){
   const q=$('#qq').value.trim().toLowerCase(),all=[];books.forEach(b=>(b.quotes||[]).forEach((x,i)=>all.push({b,x,i})));
-  const list=all.filter(o=>!bmOnly||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||''));
+  const list=all.filter(o=>!bmOnly||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>qCmp(a,b,$('#qsort').value));
   $('#qlist').innerHTML=list.length?list.map(o=>`<div class="qwrap"><button class="qcard" data-id="${esc(o.b.id)}" style="border-left-color:${color(o.b)}"><blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}${o.x.pub?(o.x.npub?' · 문장·생각 공개':' · 문장 공개'):''}</small></button><button type="button" class="bmb" data-bm="${esc(o.b.id)}" data-bi="${o.i}" aria-pressed="${!!o.x.bm}" aria-label="${o.x.bm?'북마크 빼기':'북마크하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>`).join(''):`<p class="empty">${bmOnly&&all.length?'북마크한 문장이 아직 없어요. 문장 카드 오른쪽 아래 책갈피를 눌러 보세요.':all.length?'찾는 문장이 없어요.':'책을 기록할 때 좋았던 페이지와 문장을 남기면 여기에 모여요.'}</p>`;
 }
 
