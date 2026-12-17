@@ -714,7 +714,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hid
 function setNote(t){const n=$('#note');n.textContent=t;n.classList.toggle('hide',!t)}
 
 /* ---------- 서버(앱스 스크립트) ---------- */
-/* 미리보기 모드: 시트에 연결할 수 없는 곳(Claude 미리보기 등)에서 예시 기록으로 화면만 둘러봄. 아무것도 저장하지 않음 */
+/* 예시 데이터(배포본에서는 쓰지 않음) */
 let DEMO=false;
 const DEMO_BOOKS=[
  {id:'demo1',title:'바깥은 여름',author:'김애란',publisher:'문학동네',status:'read',pages:272,start:'2026-12-01',end:'2026-12-05',rating:4.5,oneLine:'상실 뒤의 계절',genre:'한국소설',quotes:[{id:'q1',p:'12',t:'안에선 하얀 눈이 흩날리는데, 바깥은 온통 여름일 누군가의 시차',n:'겉과 속의 온도 차이가 오래 남았다.',d:'2026-12-03',bm:true,pub:true,npub:true,ph:'demoPh',ocr:'안에선 하얀 눈이 흩날리는데, 바깥은 온통 여름일 누군가의 시차'}],createdAt:1},
@@ -1436,12 +1436,11 @@ function openIntro(pg){
 }
 function showLock(msg){
   let l=$('#lock');
-  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockN" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임" maxlength="20"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><input id="lockU" type="url" inputmode="url" autocomplete="off" placeholder="내 시트 주소 (https://script.google.com/…/exec)" aria-label="내 시트 주소"><div class="lurl" id="lockUL"><span></span><button type="button" class="lk" id="lockUC">주소 바꾸기</button></div><button type="submit" id="lockB">열기</button><p id="lockM" role="alert"></p><div class="llinks"><button type="button" class="lk" id="lockH">처음이에요</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockS">내 시트 주소란?</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockA">앱처럼 쓰기</button></div>${/github\.io$/.test(location.hostname)?'':'<button type="button" class="lk pv" id="lockDemo">미리보기 전용 · 예시 기록으로 둘러보기</button>'}</form>`;document.body.appendChild(l);
+  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockN" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임" maxlength="20"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><input id="lockU" type="url" inputmode="url" autocomplete="off" placeholder="내 시트 주소 (https://script.google.com/…/exec)" aria-label="내 시트 주소"><div class="lurl" id="lockUL"><span></span><button type="button" class="lk" id="lockUC">주소 바꾸기</button></div><button type="submit" id="lockB">열기</button><p id="lockM" role="alert"></p><div class="llinks"><button type="button" class="lk" id="lockH">처음이에요</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockS">내 시트 주소란?</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockA">앱처럼 쓰기</button></div></form>`;document.body.appendChild(l);
     const showU=edit=>{const has=okApi(API_URL)&&!edit;$('#lockU').classList.toggle('hide',has);$('#lockUL').classList.toggle('hide',!has);if(has)$('#lockUL span').textContent='내 시트 · …'+API_URL.slice(-22);};
     $('#lockU').value=API_URL;showU(false);
     $('#lockUC').onclick=()=>{showU(true);$('#lockU').focus();$('#lockU').select()};
     $('#lockS').onclick=()=>openIntro(1);
-    if($('#lockDemo'))$('#lockDemo').onclick=()=>{DEMO=true;TOKEN='demo';l.remove();document.body.style.overflow='';init();toast('미리보기예요. 예시 기록이고 아무것도 저장되지 않아요')};
     $('#lockA').onclick=()=>openIntro(2);
     $('#lockH').onclick=()=>openIntro();
     $('#lockN').value=getNick();
@@ -1453,8 +1452,8 @@ function showLock(msg){
       TOKEN=v;$('#lockM').textContent='';$('#lockB').disabled=true;$('#lockB').textContent='여는 중…';
       try{await apiGet({action:'list'});try{localStorage.setItem('rl_api',u);localStorage.setItem('rl_token',v);const n=$('#lockN').value.trim();if(n){localStorage.setItem('rl_nick',n);saveSettings()}}catch(_){ }plotOff=false;l.remove();document.body.style.overflow='';setShelfTitle();init()}
       catch(err){TOKEN='';$('#lockB').disabled=false;$('#lockB').textContent='열기';const net=!/token|locked/.test(String(err))&&!/github\.io$/.test(location.hostname);
-        $('#lockM').innerHTML=/token/.test(String(err))?'비밀번호가 맞지 않아요':/locked/.test(String(err))?'잠시 뒤에 다시 해 주세요':'연결하지 못했어요. 시트 주소와 배포(액세스: 모든 사용자)를 확인해 주세요'+(net?'<br><button type="button" id="demoB" class="demob">연결 없이 예시 기록으로 둘러보기</button>':'');
-        if(net)$('#demoB').onclick=()=>{DEMO=true;TOKEN='demo';l.remove();document.body.style.overflow='';init();toast('미리보기예요. 예시 기록이고 아무것도 저장되지 않아요')}}};
+        $('#lockM').innerHTML=/token/.test(String(err))?'비밀번호가 맞지 않아요':/locked/.test(String(err))?'잠시 뒤에 다시 해 주세요':'연결하지 못했어요. 시트 주소와 배포(액세스: 모든 사용자)를 확인해 주세요';
+}};
     $('#lockF').onsubmit=e=>{e.preventDefault();go()};
     // 엔터: 닉네임 칸에서는 비밀번호 칸으로, 비밀번호 칸에서는 바로 열기 (한글 입력 중이어도)
     $('#lockN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lockP').focus()}});
