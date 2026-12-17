@@ -76,10 +76,10 @@ button,label.btn{cursor:pointer}
 .shelfbox{padding:20px 22px 24px;margin-bottom:18px}
 .shead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .shead h2{font-size:22px;flex:1 1 auto}
-.sync{display:flex;justify-content:center;margin:6px auto 40px}
-.sync button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font-size:14px;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px}
-.sync button:hover{background:var(--soft);color:var(--ink)}
-.sync svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.sync{display:flex;justify-content:flex-end;margin:-40px 22px 30px 0;position:relative;z-index:1}
+.sync button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-top:0;background:light-dark(#fff,#1b2030);color:var(--mut);font-size:13px;padding:4px 12px 5px;border-radius:0 0 12px 12px;cursor:pointer;min-height:30px;box-shadow:0 6px 12px rgba(20,25,40,.05)}
+.sync button:hover{color:var(--ink)}
+.sync svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
 #setD{border:0;border-radius:20px;padding:0;width:min(420px,92vw);background:light-dark(#fff,#1b2030);color:var(--ink);box-shadow:0 20px 50px rgba(20,25,40,.25)}
 #setD::backdrop{background:rgba(20,25,40,.45)}
 .setbox{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px}
@@ -255,11 +255,22 @@ button,label.btn{cursor:pointer}
 <style>
 .qgrid{columns:2 320px;column-gap:16px}
 .qcard{break-inside:avoid;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:22px 22px 18px;margin:0 0 16px;border-left:5px solid}
+.qwrap{position:relative;break-inside:avoid;margin:0 0 16px}
+.qwrap .qcard{margin:0;padding-bottom:22px}
+.qwrap .qcard small{padding-right:40px}
+.bmb{position:absolute;right:12px;bottom:10px;width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--mut)}
+.bmb:hover{background:var(--soft)}
+.bmb svg,.bmonly svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.bmb[aria-pressed=true]{color:#d23f31}.bmb[aria-pressed=true] svg{fill:#d23f31;stroke:#d23f31}
+.bmonly{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);border-radius:50%;color:var(--mut);cursor:pointer;padding:0}
+.bmonly:hover{color:var(--ink)}
+.bmonly svg{width:22px;height:22px}
+.bmonly[aria-pressed=true]{color:#d23f31;border-color:#d23f31}.bmonly[aria-pressed=true] svg{fill:#d23f31;stroke:#d23f31}
 .qcard blockquote{font-size:17px;line-height:1.65;font-weight:500;white-space:pre-wrap}
 .qcard small{display:block;margin-top:12px;color:var(--mut);font-size:14px}
 </style>
 <section id="v-quotes" class="sec hide">
-  <div class="bar"><input class="search" id="qq" type="search" placeholder="책갈피 찾기" aria-label="책갈피 찾기"></div>
+  <div class="bar"><input class="search" id="qq" type="search" placeholder="책갈피 찾기" aria-label="책갈피 찾기"><button type="button" class="bmonly" id="bmOnly" aria-pressed="false" aria-label="북마크한 문장만 보기" title="북마크한 문장만 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>
   <div class="qgrid" id="qlist"></div>
 </section>
 
@@ -296,8 +307,9 @@ button,label.btn{cursor:pointer}
 </section>
 
 </div>
-</main>
 <footer class="sync"><button type="button" id="setOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button></footer>
+</main>
+
 <dialog id="setD" aria-labelledby="setT">
   <form method="dialog" class="setbox">
     <div class="sethead"><h2 id="setT">설정</h2><button type="submit" class="setx" aria-label="닫기">×</button></div>
@@ -589,10 +601,11 @@ function renderCal(){
 }
 
 /* ---------- 문장 모음 ---------- */
+let bmOnly=false;
 function renderQuotes(){
-  const q=$('#qq').value.trim().toLowerCase(),all=[];books.forEach(b=>(b.quotes||[]).forEach(x=>all.push({b,x})));
-  const list=all.filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||''));
-  $('#qlist').innerHTML=list.length?list.map(o=>`<button class="qcard" data-id="${esc(o.b.id)}" style="border-left-color:${color(o.b)}"><blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}</small></button>`).join(''):`<p class="empty">${all.length?'찾는 문장이 없어요.':'책을 기록할 때 좋았던 페이지와 문장을 남기면 여기에 모여요.'}</p>`;
+  const q=$('#qq').value.trim().toLowerCase(),all=[];books.forEach(b=>(b.quotes||[]).forEach((x,i)=>all.push({b,x,i})));
+  const list=all.filter(o=>!bmOnly||o.x.bm).filter(o=>!q||(o.x.t+' '+(o.x.n||'')+' '+o.b.title).toLowerCase().includes(q)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||''));
+  $('#qlist').innerHTML=list.length?list.map(o=>`<div class="qwrap"><button class="qcard" data-id="${esc(o.b.id)}" style="border-left-color:${color(o.b)}"><blockquote>${esc(o.x.t)}</blockquote>${o.x.n?`<span class="qnote">${esc(o.x.n)}</span>`:''}<small>${esc(o.b.title)}${o.x.p?' · p.'+esc(o.x.p):''}${o.x.d?' · '+fmt(o.x.d):''}</small></button><button type="button" class="bmb" data-bm="${esc(o.b.id)}" data-bi="${o.i}" aria-pressed="${!!o.x.bm}" aria-label="${o.x.bm?'북마크 빼기':'북마크하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20l-6.5-6-6.5 6V4.5a1 1 0 0 1 1-1Z"/></svg></button></div>`).join(''):`<p class="empty">${bmOnly&&all.length?'북마크한 문장이 아직 없어요. 문장 카드 오른쪽 아래 책갈피를 눌러 보세요.':all.length?'찾는 문장이 없어요.':'책을 기록할 때 좋았던 페이지와 문장을 남기면 여기에 모여요.'}</p>`;
 }
 
 /* ---------- 통계 ---------- */
@@ -634,7 +647,7 @@ async function remove(id){
 
 /* ---------- 기록 창 ---------- */
 function setRate(r){rating=r;$('#fRate').innerHTML='<div class="rstars">'+[1,2,3,4,5].map(v=>{const f=Math.max(0,Math.min(1,r-v+1))*100;return `<span class="rs"><span class="st"><i style="width:${f}%"></i></span><button type="button" data-r="${v-0.5}" aria-label="${v-0.5}점"></button><button type="button" data-r="${v}" aria-label="${v}점"></button></span>`}).join('')+'</div><span class="rval">'+(r?r+'점':'')+'</span>'}
-function qRow(x){const d=document.createElement('div');d.className='qrow';d.dataset.d=x.d||today();
+function qRow(x){const d=document.createElement('div');d.className='qrow';d.dataset.d=x.d||today();if(x.bm)d.dataset.bm='1';
   d.innerHTML=`<div class="qtop"><span class="qpl">p.</span><input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><button type="button" data-delq tabindex="-1" aria-label="이 문장 지우기">×</button></div><textarea class="qt" rows="3" placeholder="좋았던 문장" aria-label="좋았던 문장">${esc(x.t||'')}</textarea><textarea class="qn" rows="2" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 내 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
 function est(){const p=+$('#fPages').value||0;$('#fEst').textContent=editing&&editing.thick>0?'두께 약 '+(editing.thick/10).toFixed(1)+'cm':p>0?'두께 약 '+(mm({pages:p})/10).toFixed(1)+'cm':'쪽수로 책 두께를 계산해요'}
 function fitCov(){const r=$('#cbox')&&$('#cbox').nextElementSibling,c=$('#fCov');if(!r||!c)return;const h=r.offsetHeight;if(!h)return;c.style.height=h+'px';c.style.width=Math.round(h*2/3)+'px'}
@@ -765,6 +778,9 @@ document.addEventListener('click',e=>{
     return}
   const bqb=t.closest('#bq');if(bqb&&bqb.dataset.id){openInfo(bqb.dataset.id);return}
   if(t.closest('.banner')){document.querySelector('.tab[data-view=shelf]').click();const n=document.querySelector('.tabs');window.scrollTo({top:n.getBoundingClientRect().top+scrollY,behavior:'smooth'});return}
+  const bmk=t.closest('[data-bm]');if(bmk){const b=books.find(x=>x.id===bmk.dataset.bm),i=+bmk.dataset.bi;if(b&&b.quotes&&b.quotes[i]){const nb=JSON.parse(JSON.stringify(b));nb.quotes[i].bm=!nb.quotes[i].bm;if(!nb.quotes[i].bm)delete nb.quotes[i].bm;
+      save(nb).catch(()=>toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요'));renderQuotes()}return}
+  if(t.closest('#bmOnly')){bmOnly=!bmOnly;$('#bmOnly').setAttribute('aria-pressed',bmOnly);renderQuotes();return}
   const yb=t.closest('[data-yr]');if(yb){shelfYear=yb.dataset.yr;renderTower();return}
   const card=t.closest('[data-id]');if(card){const box=card.parentElement.closest('#wall,#shelf');openInfo(card.dataset.id,box?[...box.querySelectorAll('[data-id]')].map(x=>x.dataset.id):null);return}
 });
@@ -781,7 +797,7 @@ function collect(b){
   b.title=$('#fTitle').value.trim();b.author=$('#fAuthor').value.trim();b.publisher=$('#fPub').value.trim();b.status=(document.querySelector('[name=st]:checked')||{}).value||'reading';
   b.pages=+$('#fPages').value||null;b.start=$('#fStart').value||null;b.end=$('#fEnd').value||null;b.rating=rating;
   b.oneLine=$('#fOne').value.trim();b.memo=$('#fMemo').value.trim();delete b.autoPick;
-  b.quotes=[...document.querySelectorAll('#fQ .qrow')].map(r=>({p:r.querySelector('.qp').value.trim(),t:r.querySelector('.qt').value.trim(),n:r.querySelector('.qn').value.trim(),d:r.dataset.d})).filter(x=>x.t||x.n);
+  b.quotes=[...document.querySelectorAll('#fQ .qrow')].map(r=>({p:r.querySelector('.qp').value.trim(),t:r.querySelector('.qt').value.trim(),n:r.querySelector('.qn').value.trim(),d:r.dataset.d,...(r.dataset.bm?{bm:true}:{})})).filter(x=>x.t||x.n);
   return b}
 let editSnap='';
 function formSnap(){return JSON.stringify([...document.querySelectorAll('#form input,#form textarea')].map(x=>x.type==='radio'?x.checked:x.value).concat(rating))}
@@ -796,7 +812,7 @@ async function commit(auto){
   if(!b.title){if(!auto){$('#fTitle').focus();return}
     setDraft(Object.assign(b,{_new:!books.some(x=>x.id===b.id)}));closeEdit();toast('제목이 없어서 임시로 보관해 두었어요');return}
   delete b._new;const reopen=auto&&iid===b.id;closeEdit();if(!auto&&iid)closeInfo();
-  try{await save(b);dropDraft(b.id);toast(auto?'자동으로 저장했어요':'저장했어요');ensurePlot(b)}catch(err){setDraft(b);toast('서버에 저장하지 못했어요. 기록은 이 기기에 보관해 두었어요')}
+  try{await save(b);dropDraft(b.id);toast(auto?'자동으로 저장했어요':'저장했어요');ensurePlot(b)}catch(err){setDraft(b);if(/toolong/.test(String(err))){toast('한 권의 기록이 너무 길어서 저장하지 못했어요. 문장이나 메모를 조금 줄여 주세요');return}toast('서버에 저장하지 못했어요. 기록은 이 기기에 보관해 두었어요')}
   if(reopen)openInfo(b.id);
 }
 function dismissEdit(){commit(true)}
