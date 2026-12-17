@@ -76,6 +76,7 @@ button,label.btn{cursor:pointer}
 .shelfbox{padding:20px 22px 24px;margin-bottom:18px}
 .shead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .shead h2{font-size:22px;flex:1 1 auto}
+.nickb{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .yrs{display:flex;gap:2px;flex-wrap:wrap}
 .yrs button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:14px;color:var(--mut);cursor:pointer}
 .yrs button[aria-pressed=true]{background:var(--deep);color:#fff}
@@ -100,7 +101,7 @@ button,label.btn{cursor:pointer}
 </header>
 <div class="wrap" style="padding-top:18px"><div class="note hide" id="note"></div>
 <section class="glass shelfbox" aria-label="책장">
-  <div class="shead"><h2>내 책장</h2><div class="yrs" id="yrs"></div></div>
+  <div class="shead"><h2><button type="button" class="nickb" id="shelfTitle" title="눌러서 닉네임 바꾸기">내 책장</button></h2><div class="yrs" id="yrs"></div></div>
   <div class="wall" id="wall"><p class="sempty">불러오는 중…</p></div>
   <div class="goal" id="goal"></div>
 </section>
@@ -601,7 +602,7 @@ async function remove(id){
 /* ---------- 기록 창 ---------- */
 function setRate(r){rating=r;$('#fRate').innerHTML='<div class="rstars">'+[1,2,3,4,5].map(v=>{const f=Math.max(0,Math.min(1,r-v+1))*100;return `<span class="rs"><span class="st"><i style="width:${f}%"></i></span><button type="button" data-r="${v-0.5}" aria-label="${v-0.5}점"></button><button type="button" data-r="${v}" aria-label="${v}점"></button></span>`}).join('')+'</div><span class="rval">'+(r?r+'점':'')+'</span>'}
 function qRow(x){const d=document.createElement('div');d.className='qrow';d.dataset.d=x.d||today();
-  d.innerHTML=`<div class="qtop"><span class="qpl">p.</span><input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><button type="button" data-delq aria-label="이 문장 지우기">×</button></div><textarea class="qt" rows="3" placeholder="좋았던 문장" aria-label="좋았던 문장">${esc(x.t||'')}</textarea><textarea class="qn" rows="2" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 내 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
+  d.innerHTML=`<div class="qtop"><span class="qpl">p.</span><input class="qp" placeholder="쪽" inputmode="numeric" aria-label="페이지" value="${esc(x.p||'')}"><button type="button" data-delq tabindex="-1" aria-label="이 문장 지우기">×</button></div><textarea class="qt" rows="3" placeholder="좋았던 문장" aria-label="좋았던 문장">${esc(x.t||'')}</textarea><textarea class="qn" rows="2" placeholder="이 문장에 대한 내 생각" aria-label="이 문장에 대한 내 생각">${esc(x.n||'')}</textarea>`;$('#fQ').appendChild(d)}
 function est(){const p=+$('#fPages').value||0;$('#fEst').textContent=editing&&editing.thick>0?'두께 약 '+(editing.thick/10).toFixed(1)+'cm':p>0?'두께 약 '+(mm({pages:p})/10).toFixed(1)+'cm':'쪽수로 책 두께를 계산해요'}
 function fitCov(){const r=$('#cbox')&&$('#cbox').nextElementSibling,c=$('#fCov');if(!r||!c)return;const h=r.offsetHeight;if(!h)return;c.style.height=h+'px';c.style.width=Math.round(h*2/3)+'px'}
 function drawCov(){if(!editing)return;$('#fCov').innerHTML=cover({...editing,title:$('#fTitle').value||'제목',author:$('#fAuthor').value,publisher:$('#fPub').value});fitCov()}
@@ -619,15 +620,21 @@ async function lookup(){
   catch(e){}
 }
 function renderCands(){
-  const box=$('#cands');if(cands.length<2){box.classList.add('hide');box.innerHTML='';return}
+  const box=$('#cands');if(cands.length<1){box.classList.add('hide');box.innerHTML='';return}
   box.classList.remove('hide');
   box.innerHTML=cands.map((c,i)=>`<button type="button" class="cand" data-cand="${i}" aria-pressed="${editing&&editing.itemId===c.itemId}"><img src="${esc(c.cover)}" alt="" referrerpolicy="no-referrer"><span><b>${esc(c.title)}</b><small>${esc([c.author,c.publisher,(c.pubDate||'').slice(0,4)].filter(Boolean).join(' · '))}</small></span></button>`).join('');
 }
 function applyCand(c,auto){
   if(!editing||!c)return;
   editing.cover=c.cover;editing.spine=okImg(c.spine)?c.spine:spineOf(c.cover);editing.desc=c.desc||'';editing.dv=2;if(c.genre&&(!editing.genre||auto))fillGenre(c.genre);editing.bh=c.height>0?+c.height:null;editing.itemId=c.itemId;editing.isbn=c.isbn;editing.autoPick=!!auto;editing.thick=c.depth>0?+c.depth:null;
-  if(!$('#fAuthor').value.trim()&&c.author)$('#fAuthor').value=c.author.replace(/\s*\(지은이\).*/,'');
-  if(!$('#fPub').value.trim()&&c.publisher)$('#fPub').value=c.publisher;
+  const au=(c.author||'').replace(/\s*\(지은이\).*/,'').trim();
+  if(!auto){   // 목록에서 직접 고른 책: 제목·작가·출판사를 그 책 정보로 채움
+    if(c.title){$('#fTitle').value=c.title;lookup.last=[c.title,au,c.publisher||''].filter(Boolean).join(' ')}
+    if(au)$('#fAuthor').value=au;if(c.publisher)$('#fPub').value=c.publisher;
+  }else{
+    if(!$('#fAuthor').value.trim()&&au)$('#fAuthor').value=au;
+    if(!$('#fPub').value.trim()&&c.publisher)$('#fPub').value=c.publisher;
+  }
   if(c.pages&&(!$('#fPages').value||$('#fPages').dataset.auto==='1')){$('#fPages').value=c.pages;$('#fPages').dataset.auto='1'}
   if(!editing.thick&&editing.spine){const im=new Image();im.referrerPolicy='no-referrer';const id=editing.id;im.onload=()=>{if(editing&&editing.id===id&&im.naturalHeight){editing.thick=Math.round(im.naturalWidth/im.naturalHeight*(c.height>0?+c.height:205)*10)/10;est()}};im.onerror=()=>{if(editing&&editing.id===id)editing.spine=''};im.src=editing.spine}
   est();drawCov();renderCands();
@@ -681,7 +688,7 @@ async function ensurePlot(b){
     const cur=books.find(x=>x.id===b.id);if(!cur)return;const nb=JSON.parse(JSON.stringify(cur));
     if(!r.plot)return;nb.plot=r.plot;delete nb.plotTry2;
     await save(nb);if(iid===b.id&&!editing&&r.plot)openInfo(b.id,ilist);
-  }catch(e){if(/nokey|token|unknown action/.test(String(e)))plotOff=true}
+  }catch(e){if(/nokey|unknown action/.test(String(e)))plotOff=true}
   finally{plotBusy.delete(b.id)}
 }
 const enriched=new Set();
@@ -725,6 +732,7 @@ document.addEventListener('click',e=>{
     return}
   const bqb=t.closest('#bq');if(bqb&&bqb.dataset.id){openInfo(bqb.dataset.id);return}
   if(t.closest('.banner')){document.querySelector('.tab[data-view=shelf]').click();const n=document.querySelector('.tabs');window.scrollTo({top:n.getBoundingClientRect().top+scrollY,behavior:'smooth'});return}
+  if(t.closest('#shelfTitle')){const n=prompt('책장에 보일 닉네임을 적어 주세요 (비우면 \'내 책장\')',getNick());if(n!==null){try{n.trim()?localStorage.setItem('rl_nick',n.trim().slice(0,20)):localStorage.removeItem('rl_nick')}catch(_){ }setShelfTitle()}return}
   const yb=t.closest('[data-yr]');if(yb){shelfYear=yb.dataset.yr;renderTower();return}
   const card=t.closest('[data-id]');if(card){const box=card.parentElement.closest('#wall,#shelf');openInfo(card.dataset.id,box?[...box.querySelectorAll('[data-id]')].map(x=>x.dataset.id):null);return}
 });
@@ -780,15 +788,25 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 $('#calToday').onclick=()=>{const n=new Date();cal=new Date(n.getFullYear(),n.getMonth(),1);renderCal()};
 
 /* ---------- 시작 ---------- */
+const getNick=()=>{try{return localStorage.getItem('rl_nick')||''}catch(e){return ''}};
+function setShelfTitle(){const n=getNick();$('#shelfTitle').textContent=n?n+'의 책장':'내 책장'}
 function showLock(msg){
   let l=$('#lock');
-  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button type="submit">열기</button><p id="lockM" role="alert"></p></form>`;document.body.appendChild(l);
-    $('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim();if(!v)return;TOKEN=v;$('#lockM').textContent='';
-      try{await apiGet({action:'list'});try{localStorage.setItem('rl_token',v)}catch(_){ }l.remove();document.body.style.overflow='';init()}
-      catch(err){TOKEN='';$('#lockM').textContent=/token/.test(String(err))?'비밀번호가 맞지 않아요':/locked/.test(String(err))?'잠시 뒤에 다시 해 주세요':'연결하지 못했어요. 잠시 뒤에 다시 해 주세요'}}}
-  $('#lockM').textContent=msg||'';document.body.style.overflow='hidden';setTimeout(()=>$('#lockP').focus(),50);
+  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockN" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임" maxlength="20"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button type="submit" id="lockB">열기</button><p id="lockM" role="alert"></p></form>`;document.body.appendChild(l);
+    $('#lockN').value=getNick();
+    const go=async()=>{const v=$('#lockP').value.trim();if(!v){$('#lockP').focus();return}if($('#lockB').disabled)return;
+      TOKEN=v;$('#lockM').textContent='';$('#lockB').disabled=true;$('#lockB').textContent='여는 중…';
+      try{await apiGet({action:'list'});try{localStorage.setItem('rl_token',v);const n=$('#lockN').value.trim();if(n)localStorage.setItem('rl_nick',n)}catch(_){ }plotOff=false;l.remove();document.body.style.overflow='';setShelfTitle();init()}
+      catch(err){TOKEN='';$('#lockB').disabled=false;$('#lockB').textContent='열기';$('#lockM').textContent=/token/.test(String(err))?'비밀번호가 맞지 않아요':/locked/.test(String(err))?'잠시 뒤에 다시 해 주세요':'연결하지 못했어요. 잠시 뒤에 다시 해 주세요'}};
+    $('#lockF').onsubmit=e=>{e.preventDefault();go()};
+    // 엔터: 닉네임 칸에서는 비밀번호 칸으로, 비밀번호 칸에서는 바로 열기 (한글 입력 중이어도)
+    $('#lockN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lockP').focus()}});
+    $('#lockP').addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();go()}});
+  }
+  $('#lockM').textContent=msg||'';document.body.style.overflow='hidden';setTimeout(()=>($('#lockN').value?$('#lockP'):$('#lockN')).focus(),50);
 }
 async function init(){
+  setShelfTitle();
   if(API_URL&&!TOKEN){showLock();return}
   try{books=JSON.parse(localStorage.getItem('readlog-books')||'[]');}catch(e){books=[]}
   if(books.length){mode='ready';renderAll()}
