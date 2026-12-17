@@ -1376,7 +1376,7 @@ async function codeToFriend(c){
   if(/^RJ-/.test(c)){const o=dec(c);if(!o||!o.u||!o.k)throw new Error('badcode');return {code:c,nick:''}}
   const sc=c.replace(/^.*#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(sc.length!==5)throw new Error('badcode');
   if(DEMO){const m={JW2K8:'RJ-demo-1',SY4N7:'RJ-demo-2',MH9X3:'RJ-demo-3',DA5R6:'RJ-demo-4'};if(!m[sc])throw new Error('nocode');return {code:m[sc],nick:'',short:sc}}
-  const u=new URL(REG_URL);u.searchParams.set('action','who');u.searchParams.set('c',sc);const r=await fetch(u.toString());const j=await r.json();if(j.error)throw new Error(j.error);
+  const u=new URL(REG_URL);u.searchParams.set('action','who');u.searchParams.set('code',sc);const r=await fetch(u.toString());const j=await r.json();if(j.error)throw new Error(j.error);
   return {code:enc({u:j.u,k:j.k}),nick:j.nick||'',short:sc}}
 async function addFriend(raw){
   const f=await codeToFriend(raw);

@@ -29,7 +29,7 @@ function out_(o) {
 
 function doGet(e) {
   const p = e.parameter || {};
-  if (p.action === 'who') { try { return out_(who_(p.c)); } catch (err) { return out_({ error: String(err) }); } }   // 짧은 친구 코드 → 친구 주소
+  if (p.action === 'who') { try { return out_(who_(p.code || p.c)); } catch (err) { return out_({ error: String(err) }); } }   // 짧은 친구 코드 → 친구 주소   // 주의: 'c'는 구글이 예약한 주소 이름이라 쓰면 오류 페이지가 떠요. 'code'로 받아요
   if (p.action === 'public') { try { return out_(public_(p.s)); } catch (err) { return out_({ error: String(err) }); } }   // 친구용: 공유 코드로 공개한 것만
   const a = auth_(p.token); if (a) return out_({ error: a });
   try {
