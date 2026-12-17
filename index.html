@@ -95,10 +95,13 @@ button,label.btn{cursor:pointer}
 .setbtn.dark{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700;text-align:center;flex:none}
 .setbtn.warn{color:#b3261e}
 .nickb{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.yrs{display:flex;gap:2px;flex-wrap:wrap}
-.yrs button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:14px;color:var(--mut);cursor:pointer}
-.yrs button[aria-pressed=true]{background:var(--deep);color:#fff}
-.yrs button:not([aria-pressed=true]):hover{background:var(--soft);color:var(--ink)}
+.yrs{display:flex;align-items:center;gap:2px;user-select:none;touch-action:none}
+.ylab{min-width:4.6em;text-align:right;font:700 16px/1 "Noto Serif KR",serif;color:var(--ink);padding:6px 4px;cursor:ns-resize;font-variant-numeric:tabular-nums}
+.ystep{display:flex;flex-direction:column}
+.ystep button{width:32px;height:22px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:6px;padding:0}
+.ystep button:hover:not(:disabled){background:var(--soft);color:var(--ink)}
+.ystep button:disabled{opacity:.25;cursor:default}
+.ystep svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .wall{--rowh:270px;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:14px;padding:0 6px;background:repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--rowh) - 0px),light-dark(#8a6b4f,#5a4636) calc(var(--rowh) - 0px),light-dark(#8a6b4f,#5a4636) calc(var(--rowh) + 10px),transparent calc(var(--rowh) + 10px),transparent calc(var(--rowh) + 14px));min-height:calc(var(--rowh) + 10px);align-content:flex-start}
 .slot{height:var(--rowh);display:flex;align-items:flex-end;flex:none}
 .bk2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:0;padding:10px 0 8px;margin-right:2px;border-radius:3px 3px 1px 1px;color:#fff;overflow:hidden;box-shadow:inset 3px 0 0 rgba(255,255,255,.14),inset -3px 0 0 rgba(0,0,0,.18),0 1px 0 rgba(0,0,0,.25);transition:transform .18s ease}
@@ -487,6 +490,8 @@ const COLORS=['#3e4f72','#7a5a7e','#5f7f55','#b06a5c','#4f6f8a','#8a6f4a','#6c5f
 const NOVEL=['한국소설','영미소설','일본소설','중국소설','프랑스소설','독일소설','러시아소설','스페인/중남미소설','북유럽소설','기타 국가 소설','시','희곡','소설/시/희곡'];
 const GENRES=['에세이','인문학','사회과학','과학','역사','예술/대중문화','종교/역학','경제경영','자기계발','건강/취미','여행','요리/살림','외국어','컴퓨터/모바일','만화/라이트노벨','장르소설','청소년','어린이','유아','좋은부모','수험서/자격증','대학교재','기타'];
 const MIL=[['각설탕',1.5],['지우개',2.5],['커피잔 높이',8],['스마트폰',15],['연필 한 자루',18],['A4 용지 세로',29.7],['노트북 화면',35],['고양이 몸길이',46],['우산',60],['책상 높이',75],['기타',100],['피아노 높이',120],['초등학생 키',130],['어른 키',165],['냉장고',180],['방문 높이',200],['농구 골대',305],['기린',550],['2층 건물',600],['고래',1000]];
+let yrList=['all'];
+function stepYear(d){const i=yrList.indexOf(shelfYear),j=Math.max(0,Math.min(yrList.length-1,i+d));if(j!==i){shelfYear=yrList[j];renderTower()}}
 let books=[],mode='wait',view='shelf',filter='all',cal=new Date(),calSel=null,year=new Date().getFullYear(),editing=null,rating=0,shelfYear='all';
 cal.setDate(1);
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
@@ -528,7 +533,8 @@ function renderTower(){
   const all=books.filter(b=>b.status==='read'),yOf=b=>(b.end||b.start||'').slice(0,4);
   const yl=[...new Set(all.map(yOf).filter(Boolean))].sort().reverse();
   if(shelfYear!=='all'&&!yl.includes(shelfYear))shelfYear='all';
-  $('#yrs').innerHTML=yl.length>0?[['all','전체'],...yl.map(v=>[v,v+'년'])].map(([k,l])=>`<button type="button" data-yr="${k}" aria-pressed="${shelfYear===k}">${l}</button>`).join(''):'';
+  yrList=['all',...yl];const yi=yrList.indexOf(shelfYear);
+  $('#yrs').innerHTML=yl.length>0?`<span class="ylab" aria-live="polite">${shelfYear==='all'?'전체':shelfYear+'년'}</span><span class="ystep"><button type="button" data-ystep="-1" aria-label="이전 (위로)"${yi<=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-ystep="1" aria-label="다음 (아래로)"${yi>=yrList.length-1?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span>`:'';
   const rb=all.filter(b=>shelfYear==='all'||yOf(b)===shelfYear).sort((a,b)=>(a.end||a.start||'').localeCompare(b.end||b.start||'')||(a.createdAt||0)-(b.createdAt||0));
   const cm=rb.reduce((s,b)=>s+mm(b),0)/10;
   $('#wall').innerHTML=rb.length?rb.map(spineHTML).join(''):`<p class="sempty">다 읽은 책이 여기에 꽂혀요.</p>`;
@@ -781,7 +787,7 @@ document.addEventListener('click',e=>{
   const bmk=t.closest('[data-bm]');if(bmk){const b=books.find(x=>x.id===bmk.dataset.bm),i=+bmk.dataset.bi;if(b&&b.quotes&&b.quotes[i]){const nb=JSON.parse(JSON.stringify(b));nb.quotes[i].bm=!nb.quotes[i].bm;if(!nb.quotes[i].bm)delete nb.quotes[i].bm;
       save(nb).catch(()=>toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요'));renderQuotes()}return}
   if(t.closest('#bmOnly')){bmOnly=!bmOnly;$('#bmOnly').setAttribute('aria-pressed',bmOnly);renderQuotes();return}
-  const yb=t.closest('[data-yr]');if(yb){shelfYear=yb.dataset.yr;renderTower();return}
+  const ys=t.closest('[data-ystep]');if(ys){stepYear(+ys.dataset.ystep);return}
   const card=t.closest('[data-id]');if(card){const box=card.parentElement.closest('#wall,#shelf');openInfo(card.dataset.id,box?[...box.querySelectorAll('[data-id]')].map(x=>x.dataset.id):null);return}
 });
 $('#addBtn').onclick=()=>openEdit(null);
@@ -886,6 +892,11 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     await init();toast((r.count||ok.length)+'권을 불러왔어요')}catch(err){toast('불러오지 못했어요. 잠시 뒤에 다시 해 주세요')}};
 $('#outB').onclick=()=>{$('#setD').close();if(!confirm('이 기기에서 나갈까요?\n기록은 구글 시트에 그대로 남고, 다음에 비밀번호를 다시 입력하면 돼요.'))return;
   try{['rl_token','readlog-books','rl_draft'].forEach(k=>localStorage.removeItem(k))}catch(_){ }TOKEN='';books=[];renderAll();showLock()};
+(()=>{const el=$('#yrs');let acc=0,ty=null;
+  el.addEventListener('wheel',e=>{if(yrList.length<2)return;e.preventDefault();acc+=e.deltaY;if(Math.abs(acc)>=40){stepYear(acc>0?1:-1);acc=0}},{passive:false});
+  el.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  el.addEventListener('touchmove',e=>{if(ty===null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)>28){stepYear(dy>0?1:-1);ty=e.touches[0].clientY}},{passive:true});
+  el.addEventListener('touchend',()=>{ty=null});})();
 renderShelf();init();
 }
 </script>
