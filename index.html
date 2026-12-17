@@ -71,6 +71,7 @@ button,label.btn{cursor:pointer}
 .lsteps .ibtn{width:auto!important;display:inline-flex!important;border-radius:999px!important;padding:7px 16px!important;margin:8px 0 2px!important;font-size:13.5px!important;background:#fff!important;color:#1d2433!important}
 .lsteps .ibtn.lt{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.6)!important}
 .lsteps .icode{width:100%;height:170px;margin-top:8px;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;color:#1d2433;background:rgba(255,255,255,.92)}
+.lockbox .lk.pv{opacity:.75;font-size:12px!important;margin-top:2px}
 .llinks{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);font-size:13px}
 .ipage.hide{display:none}
 .iplus{margin:4px 0 14px;padding:14px 16px;border-radius:14px;background:#f6f7f9;border:1px solid #e6e8ee}.iplus .pl{width:19px;height:19px;margin-right:7px;vertical-align:-4px;flex:none}.iplus .pl circle{fill:#fbe7e3;stroke:#ecc3ba;stroke-width:1}.iplus .pl path{stroke:#d9776a;stroke-width:1.8;stroke-linecap:round}.iplus .sub{display:block;color:#5a6375;font-size:13.5px;margin-top:4px}
@@ -170,6 +171,8 @@ p,li,.calsum,.mile,.empty{word-break:keep-all;overflow-wrap:break-word;text-wrap
 .fpadd{display:flex;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
 .fpadd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--card);color:var(--ink);text-transform:uppercase}
 .fpadd button{border:0;border-radius:10px;padding:0 12px;background:var(--deep);color:#fff;font-size:14px;font-weight:700;min-height:38px}
+#askD{border:0;border-radius:18px;padding:20px 20px 14px;width:min(320px,88vw);background:light-dark(#fff,#1b2030);color:var(--ink);box-shadow:0 20px 50px rgba(20,25,40,.3)}#askD::backdrop{background:rgba(20,25,40,.45)}#askD p{margin:0 0 16px;font-size:15px;line-height:1.6;white-space:pre-line;word-break:keep-all}#askD div{display:flex;justify-content:flex-end;gap:8px}#askD button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}#askD .ok{background:var(--deep);border-color:var(--deep);color:#fff}
+.fpb .empty{border:0;background:none;padding:22px 10px;font-size:14px}
 .fpfol{margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.fpfol p{margin:0 0 4px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--acc)}
 .fprow.fol span{flex:1;min-width:0;padding:8px 10px;font-size:15px;display:flex;align-items:baseline;gap:8px}.fprow.fol em{font-style:normal;font-size:11.5px;color:var(--mut);margin-left:auto}
 .fpadd2{border:0;border-radius:999px;padding:5px 12px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;flex:none}
@@ -282,7 +285,7 @@ button.fcard{cursor:pointer;font:inherit;color:inherit;width:100%}
 .tab.tfr[aria-selected=true]{color:var(--acc);border-bottom-color:transparent}
 .tab.tfr[aria-selected=true] svg{fill:none;stroke:var(--acc);stroke-width:2}
 @media(max-width:600px){.tabs{padding:4px 8px 0;gap:0}.tab{padding:9px 9px 7px;gap:1px;font-size:14px}.tab svg{width:15px;height:15px}.tab.tfr{padding:8px 8px 7px}}
-.fpop.inline .fpempty{display:none}.fpop.inline .fpadd{margin-top:0;padding-top:0;border-top:0}
+.fpop.inline .fpempty{display:none}.fpop.inline .fpfol{border-top:0;margin:0 0 10px;padding-top:0}.fpop.inline .fpadd{margin-top:0;padding-top:0;border-top:0}
 .sec{padding:22px 22px 0}
 #v-cal,#v-friends{padding-top:12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
@@ -847,6 +850,9 @@ async function fetchFriend(f){
   const r=await fetch(u.toString());const j=await r.json();if(j.error)throw new Error(j.error);return j;
 }
 let comments=[],followers=[];
+function ask(msg,ok){return new Promise(res=>{let d=document.getElementById('askD');if(!d){d=document.createElement('dialog');d.id='askD';d.innerHTML='<p></p><div><button type="button" data-a="0">취소</button><button type="button" data-a="1" class="ok"></button></div>';document.body.appendChild(d)}
+  d.querySelector('p').textContent=msg;d.querySelector('.ok').textContent=ok||'확인';const done=v=>{d.close();d.onclick=null;d.oncancel=null;res(v)};
+  d.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(b)done(b.dataset.a==='1');else if(e.target===d)done(false)};d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();d.querySelector('.ok').focus()})}
 const codeU=c=>{const o=/^RJ-demo/.test(c)?{u:c}:dec(c);return o&&o.u||c};
 function newFollowers(){const mine=new Set(friends.map(f=>codeU(f.code)));return followers.filter(f=>!mine.has(codeU(f.code)))}
 function updFDot(){let seen='';try{seen=localStorage.getItem('rl_fseen')||''}catch(e){}const t=document.querySelector('.tab[data-view=friends]');if(t)t.classList.toggle('dot',newFollowers().some(f=>(f.at||'')>seen))}
@@ -1103,7 +1109,7 @@ function closeInfo(){ffb=null;$('#iv').classList.add('hide');iid=null;if(!editin
 function closeEdit(){$('#ov').classList.add('hide');document.body.style.overflow='';editing=null;clearTimeout(lookT)}
 
 /* ---------- 이벤트 ---------- */
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const t=e.target;
   const tab=t.closest('.tab');if(tab){view=tab.dataset.view;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===tab));['shelf','cal','quotes','stats','friends'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==view));renderAll();return}
   const f=t.closest('[data-f]');if(f){filter=f.dataset.f;renderShelf();return}
@@ -1119,7 +1125,7 @@ document.addEventListener('click',e=>{
     else if(r.dataset.pub){r.dataset.npub?delete r.dataset.npub:r.dataset.npub='1'}
     const [ft,fn]=r.querySelectorAll('.qfield');ft.querySelector('.pubt').outerHTML=pubBtn('t',!!r.dataset.pub,true);fn.querySelector('.pubt').outerHTML=pubBtn('n',!!r.dataset.npub,!!r.dataset.pub);return}
   if(t.closest('#ov')){if(t.id==='ov')dismissEdit();return}
-  const cdl=t.closest('[data-cdel]');if(cdl){if(!confirm('이 한마디를 지울까요?'))return;const id=cdl.dataset.cdel;
+  const cdl=t.closest('[data-cdel]');if(cdl){if(!await ask('이 한마디를 지울까요?','지우기'))return;const id=cdl.dataset.cdel;
     (DEMO?Promise.resolve():apiPost({action:'delcomment',id})).then(()=>{comments=comments.filter(c=>c.id!==id);if(iid)openInfo(iid);toast('한마디를 지웠어요')}).catch(()=>toast('지우지 못했어요'));return}
   const ct=t.closest('[data-ctog]');if(ct){const th=ct.nextElementSibling;if(th&&th.classList.contains('thread')){th.classList.toggle('open');if(th.classList.contains('open'))th.querySelector('input').focus()}return}
   const fbk=t.closest('[data-fbook]');if(fbk){openFriendBook(fsel,fbk.dataset.fbook);return}
@@ -1136,9 +1142,9 @@ document.addEventListener('click',e=>{
   if(t.closest('#bmOnly')){bmOnly=!bmOnly;$('#bmOnly').setAttribute('aria-pressed',bmOnly);renderQuotes();return}
   if(t.closest('[data-fpop]')){fpopOpen=!fpopOpen;renderFriends();if(fpopOpen){ensureMyCode(false).catch(()=>{});try{localStorage.setItem('rl_fseen',new Date().toISOString())}catch(_){ }updFDot()}return}
   const fs=t.closest('[data-fsel]');if(fs){fsel=+fs.dataset.fsel;fpopOpen=false;fLimit=24;rememberFriend();renderFriends();return}
-  const fa=t.closest('[data-foladd]');if(fa){fa.disabled=true;(async()=>{try{const f=await addFriend(fa.dataset.foladd);fsel=friends.length-1;fpopOpen=false;rememberFriend();renderFriends();updFDot();toast(`'${f.nick}'를 친구로 추가했어요. 이제 한마디도 주고받을 수 있어요`)}catch(err){fa.disabled=false;toast(friendErr(String(err)))}})();return}
+  const fa=t.closest('[data-foladd]');if(fa){fa.disabled=true;(async()=>{try{const fw=followers.find(x=>x.code===fa.dataset.foladd);const f=await addFriend(fa.dataset.foladd);if(fw&&fw.short&&!f.short){f.short=fw.short;saveSettings()}fsel=friends.length-1;fpopOpen=false;rememberFriend();renderFriends();updFDot();toast(`'${f.nick}'를 친구로 추가했어요. 이제 한마디도 주고받을 수 있어요`)}catch(err){fa.disabled=false;toast(friendErr(String(err)))}})();return}
   const fo=t.closest('[data-foldel]');if(fo){const c=fo.dataset.foldel;followers=followers.filter(f=>f.code!==c);if(!DEMO&&API_URL)apiPost({action:'delfollower',code:c}).catch(()=>{});renderFriends();updFDot();return}
-  const fd=t.closest('[data-fdel]');if(fd){const k=+fd.dataset.fdel,f=friends[k];if(f&&confirm(`'${f.nick||'친구'}'를 친구에서 뺄까요?`)){friends.splice(k,1);if(fsel===k)fsel=null;else if(fsel>k)fsel--;saveSettings();renderFriends()}return}
+  const fd=t.closest('[data-fdel]');if(fd){const k=+fd.dataset.fdel,f=friends[k];if(f&&await ask(`'${f.nick||'친구'}'를 친구에서 뺄까요?`,'빼기')){friends.splice(k,1);if(fsel===k)fsel=null;else if(fsel>k)fsel--;saveSettings();renderFriends()}return}
   const fys=t.closest('[data-fystep]');if(fys){fStep(+fys.dataset.fystep);return}
   if(t.closest('[data-fyall]')){fAll=!fAll;fLimit=24;renderFriends();return}
   if(t.closest('[data-fyoff]')&&fAll){fAll=false;renderFriends();return}
@@ -1288,11 +1294,12 @@ function openIntro(pg){
 }
 function showLock(msg){
   let l=$('#lock');
-  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockN" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임" maxlength="20"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><input id="lockU" type="url" inputmode="url" autocomplete="off" placeholder="내 시트 주소 (https://script.google.com/…/exec)" aria-label="내 시트 주소"><div class="lurl" id="lockUL"><span></span><button type="button" class="lk" id="lockUC">주소 바꾸기</button></div><button type="submit" id="lockB">열기</button><p id="lockM" role="alert"></p><div class="llinks"><button type="button" class="lk" id="lockH">처음이에요</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockS">내 시트 주소란?</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockA">앱처럼 쓰기</button></div></form>`;document.body.appendChild(l);
+  if(!l){l=document.createElement('div');l.id='lock';l.innerHTML=`<form id="lockF" class="lockbox"><img src="title.png" alt="Reading Journal"><input id="lockN" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임" maxlength="20"><input id="lockP" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><input id="lockU" type="url" inputmode="url" autocomplete="off" placeholder="내 시트 주소 (https://script.google.com/…/exec)" aria-label="내 시트 주소"><div class="lurl" id="lockUL"><span></span><button type="button" class="lk" id="lockUC">주소 바꾸기</button></div><button type="submit" id="lockB">열기</button><p id="lockM" role="alert"></p><div class="llinks"><button type="button" class="lk" id="lockH">처음이에요</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockS">내 시트 주소란?</button><span aria-hidden="true">·</span><button type="button" class="lk" id="lockA">앱처럼 쓰기</button></div>${/github\.io$/.test(location.hostname)?'':'<button type="button" class="lk pv" id="lockDemo">미리보기 전용 · 예시 기록으로 둘러보기</button>'}</form>`;document.body.appendChild(l);
     const showU=edit=>{const has=okApi(API_URL)&&!edit;$('#lockU').classList.toggle('hide',has);$('#lockUL').classList.toggle('hide',!has);if(has)$('#lockUL span').textContent='내 시트 · …'+API_URL.slice(-22);};
     $('#lockU').value=API_URL;showU(false);
     $('#lockUC').onclick=()=>{showU(true);$('#lockU').focus();$('#lockU').select()};
     $('#lockS').onclick=()=>openIntro(1);
+    if($('#lockDemo'))$('#lockDemo').onclick=()=>{DEMO=true;TOKEN='demo';l.remove();document.body.style.overflow='';init();toast('미리보기예요. 예시 기록이고 아무것도 저장되지 않아요')};
     $('#lockA').onclick=()=>openIntro(2);
     $('#lockH').onclick=()=>openIntro();
     $('#lockN').value=getNick();
@@ -1342,12 +1349,12 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   let d;try{d=JSON.parse(await f.text())}catch(_){toast('읽을 수 없는 파일이에요');return}
   const list=Array.isArray(d)?d:Array.isArray(d.books)?d.books:[];const ok=list.filter(b=>b&&b.id&&b.title);
   if(!ok.length){toast('불러올 책이 없어요');return}
-  if(!confirm(ok.length+'권을 불러올까요?\n같은 책(같은 기록)은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요.'))return;
+  if(!await ask(ok.length+'권을 불러올까요?\n같은 책(같은 기록)은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요.'))return;
   try{toast('불러오는 중…');const r=await apiPost({action:'import',books:ok});
     if(d.settings&&d.settings.nick&&!getNick()){try{localStorage.setItem('rl_nick',d.settings.nick)}catch(_){ }saveSettings()}
     await init();toast((r.count||ok.length)+'권을 불러왔어요')}catch(err){toast('불러오지 못했어요. 잠시 뒤에 다시 해 주세요')}};
 $('#apiCopy').onclick=async()=>{try{await navigator.clipboard.writeText(API_URL);toast('시트 주소를 복사했어요. 다른 기기에서 열 때 붙여 넣으면 돼요')}catch(e){}};
-$('#outB').onclick=()=>{$('#setD').close();if(!confirm('이 기기에서 나갈까요?\n기록은 구글 시트에 그대로 남고, 다음에 비밀번호를 다시 입력하면 돼요.'))return;
+$('#outB').onclick=async()=>{$('#setD').close();if(!await ask('이 기기에서 나갈까요?\n기록은 구글 시트에 그대로 남고, 다음에 비밀번호를 다시 입력하면 돼요.','나가기'))return;
   try{['rl_token','readlog-books','rl_draft'].forEach(k=>localStorage.removeItem(k))}catch(_){ }TOKEN='';books=[];renderAll();showLock()};
 (()=>{const el=$('#yrs');let acc=0,ty=null;
   el.addEventListener('wheel',e=>{if(yrList.length<2)return;e.preventDefault();acc+=e.deltaY;if(Math.abs(acc)>=40){stepYear(acc>0?1:-1);acc=0}},{passive:false});
@@ -1377,11 +1384,11 @@ async function addFriend(raw){
   const d=await fetchFriend(f);f.nick=d.nick||f.nick||'친구';fcache[f.code]=d;friends.push(f);saveSettings();notifyFollow(f).catch(()=>{});return f}
 async function notifyFollow(f){if(DEMO||/^RJ-demo/.test(f.code))return;const o=dec(f.code);if(!o||!o.u)return;const from=await myShareCode();
   await fetch(o.u,{method:'POST',body:JSON.stringify({action:'follow',s:o.k,from,nick:getNick()||'친구',short:myShort||''})})}
-const friendErr=e=>/dup/.test(e)?'이미 추가한 친구예요':/nocode|badcode/.test(e)?'없는 코드예요. 다섯 글자를 다시 확인해 주세요':/share/.test(e)?'더 이상 쓸 수 없는 코드예요. 친구에게 새 코드를 받아 주세요':'친구의 서재에 연결하지 못했어요';
+const friendErr=e=>/dup/.test(e)?'이미 추가한 친구예요':/nocode|badcode/.test(e)?'없는 코드예요. 다섯 글자를 다시 확인해 주세요':/share/.test(e)?'더 이상 쓸 수 없는 코드예요. 친구에게 새 코드를 받아 주세요':/token|unknown/.test(e)?'친구의 시트가 예전 버전이라 연결할 수 없어요. 친구에게 Code.gs를 새 버전으로 배포해 달라고 해 주세요':/busy|toomany/.test(e)?'잠시 뒤에 다시 해 주세요':'친구의 서재에 연결하지 못했어요 ('+String(e).replace(/^Error:\s*/,'').slice(0,40)+')';
 function copyMyCode(){if(!myShort)return;(navigator.clipboard?navigator.clipboard.writeText(myShort):Promise.reject()).then(()=>toast(`내 코드 ${myShort}를 복사했어요`)).catch(()=>toast(`내 코드는 ${myShort} 예요`))}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-copycode]')){copyMyCode();return}
-  if(e.target.closest('[data-newcode]')){if(!confirm('친구 코드를 새로 만들까요?\n예전 코드를 받은 친구들은 더 이상 내 서재를 볼 수 없어요.'))return;try{await ensureMyCode(true);toast('새 코드를 만들었어요: '+myShort)}catch(err){toast('새 코드를 만들지 못했어요')}}});
+  if(e.target.closest('[data-newcode]')){if(!await ask('친구 코드를 새로 만들까요?\n예전 코드를 받은 친구들은 더 이상 내 서재를 볼 수 없어요.'))return;try{await ensureMyCode(true);toast('새 코드를 만들었어요: '+myShort)}catch(err){toast('새 코드를 만들지 못했어요')}}});
 $('#setOpen').addEventListener('click',()=>{showMyCode();ensureMyCode(false).catch(()=>{document.querySelectorAll('[data-mycode]').forEach(el=>el.textContent='Code.gs 새 버전 배포가 필요해요')})});
 $('#friendB').onclick=async()=>{const c=$('#friendI').value.trim();if(!c)return;$('#friendB').disabled=true;
   try{const f=await addFriend(c);$('#friendI').value='';$('#setD').close();fsel=friends.length-1;rememberFriend();document.querySelector('.tab[data-view=friends]').click();toast(`'${f.nick}'를 친구로 추가했어요`)}
